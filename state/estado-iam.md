@@ -26,6 +26,11 @@ Inicio de sesión, invitación de usuarios, activación y desactivación, y asig
 | Faltaba la capa `application` | Agregada |
 | El token se enviaba a cualquier servidor | Solo a nuestra API |
 
+## Correo que ya tiene cuenta
+
+Al invitar un correo repetido, la web ofrece reactivar esa cuenta y asignarla a la sede elegida
+(`ReincorporarUsuarioUseCase`, US-02). Tests: `UsuariosStore` (3).
+
 ## Depende del backend
 
 - [ ] Invitado en sitio, sin correo (`POST /usuarios/invitado-en-sitio`, RF-04).

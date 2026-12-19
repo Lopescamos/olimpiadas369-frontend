@@ -2,7 +2,7 @@
 
 > Contrastado el 2026-12-19 contra `docs/contrato-api.md` del backend (versión del 2026-12-18).
 > Aquí va lo que **no se puede resolver desde este repositorio**. El detalle por módulo está en
-> `estado-<bounded-context>.md`.
+> `estado-<bounded-context>.md` y, por pantalla, en `flujos-web.md`.
 
 ## Bloquean una pantalla
 
@@ -13,6 +13,11 @@
 | 3 | `PUT /registros/{id}` y `PUT /registros/{id}/respuestas` | No se puede corregir una ficha ni anular una pregunta | RF-28, RF-29 |
 | 4 | `GET /sugerencias/apellidos` y `GET /sugerencias/colegios` | No hay autocompletado | RF-28 |
 | 5 | `GET /exportaciones/sede/{id}.xlsx` | No se puede exportar la sede completa | RF-45 |
+| 18 | `POST /usuarios/invitado-en-sitio` | No se puede dar acceso el mismo día sin correo | RF-04 |
+| 19 | `GET /usuarios/{id}/historial-sedes` | No se ve en qué sedes participó cada persona | RF-08, RF-10 |
+| 20 | Fichas a medias de otros tutores, y liberarlas a los 15 minutos | No se puede continuar el trabajo de otra persona | RF-33, RF-34 |
+| 21 | Cierre de evento, con excepciones | Las cuentas se desactivan a mano, una por una | RF-05, RF-06 |
+| 22 | Marcar una ficha con observación | Solo se muestra si ya llega marcada | RF-35 |
 
 ## Funcionan a medias
 
@@ -25,6 +30,8 @@
 | 10 | Subir fotos no actualiza `totalFotosRecibidas` ni el `estado` del lote | El avance del lote no es fiable |
 | 11 | `seleccionar` no rechaza un bloque ya tomado ni guarda quién lo tomó | La web no puede mostrar quién trabaja un bloque |
 | 12 | `completar` no comprueba que todas las fichas estén confirmadas | Un bloque puede cerrarse incompleto |
+| 23 | La API no dice a qué sede pertenece quien entra | Cualquier persona puede elegir cualquier sede: el aislamiento entre sedes no está garantizado (RF-11) |
+| 24 | El Excel del bloque trae todas las fichas | Un tutor exporta también lo que confirmaron otros (RF-44) |
 | 17 | Reemplazar una foto y procesarla crea otra ficha; la anterior queda igual | La web solo lo permite en fichas sin confirmar, para no contar dos veces al alumno |
 
 ## Sesión y errores
