@@ -35,9 +35,4 @@ export class BloquesApi extends BaseApiEndpoint<
   completar(id: number): Observable<number> {
     return this.http.post<number>(`${this.baseUrl}/${id}/completar`, null);
   }
-
-  /** TODO(feature/ranking-exportacion): esta ruta no existe; el ranking saldrá de las fichas confirmadas. */
-  ranking(id: number): Observable<never[]> {
-    return this.http.get<never[]>(`${this.baseUrl}/${id}/ranking`);
-  }
 }

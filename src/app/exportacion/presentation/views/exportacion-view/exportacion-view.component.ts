@@ -1,117 +1,79 @@
-import { Component, inject, signal } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormsModule } from '@angular/forms';
-import { ExportacionApi } from '../../../infrastructure/exportacion-api/exportacion-api';
-import { BloquesApi } from '../../../../registro/infrastructure/bloques-api/bloques-api';
-import { Bloque } from '../../../../registro/domain/model/bloque.entity';
-import { CurrentSedeStore } from '../../../../shared/application/current-sede.store';
-import { SesionStore } from '../../../../iam/application/sesion.store';
-import { NotificationService } from '../../../../shared/application/notification.service';
-import { CURSO_LABEL } from '../../../../registro/domain/model/curso.enum';
-import { NIVEL_LABEL } from '../../../../registro/domain/model/nivel.enum';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
+import { BloquesStore } from '../../../../registro/application/bloques.store';
+import { SedesStore } from '../../../../registro/application/sedes.store';
+import { etiquetaExamen } from '../../../../registro/domain/model/examen';
+import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
+import { ExportacionStore } from '../../../application/exportacion.store';
 
 @Component({
   selector: 'app-exportacion-view',
-  standalone: true,
   imports: [
-    FormsModule,
-    MatCardModule,
+    RouterLink,
     MatButtonModule,
-    MatIconModule,
-    MatSelectModule,
     MatFormFieldModule,
+    MatIconModule,
+    MatProgressBarModule,
+    MatSelectModule,
+    EmptyStateComponent,
   ],
   template: `
     <div class="o369-page o369-stack">
-      <h1 class="o369-title">Exportación a Excel</h1>
-      <p class="o369-subtitle">
-        El Excel se genera con la plantilla oficial (freeze panes en A7, banner en filas 1-4,
-        columnas con hora de finalización). Nunca mezcla datos entre sedes.
-      </p>
-
-      <mat-card style="padding:20px" class="o369-stack">
-        <h3 style="margin:0">Por bloque</h3>
-        <mat-form-field appearance="outline">
-          <mat-label>Bloque</mat-label>
-          <mat-select [(ngModel)]="bloqueIdSeleccionado">
-            @for (b of bloques(); track b.id) {
-              <mat-option [value]="b.id">
-                {{ labelCurso(b) }} · {{ labelNivel(b) }} · {{ b.grado }}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <div class="o369-row">
-          <span style="flex:1"></span>
-          <button mat-flat-button color="primary" [disabled]="!bloqueIdSeleccionado" (click)="exportarBloque()">
-            <mat-icon>file_download</mat-icon>
-            Exportar bloque
+      <div>
+        <h1 class="o369-title">Exportar a Excel</h1>
+        <p class="o369-subtitle">Incluye solo las fichas confirmadas del bloque, ordenadas por puntaje.</p>
+      </div>
+      @if (bloques.cargando() || sedes.cargando() || store.exportando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      @if (bloques.error() ?? sedes.error(); as error) {
+        <p class="o369-error" role="alert">{{ error }}</p>
+      }
+      @if (sedes.activa(); as sede) {
+        <section class="o369-card o369-row">
+          <mat-form-field appearance="outline" class="selector">
+            <mat-label>Bloque de {{ sede.nombre }}</mat-label>
+            <mat-select [value]="bloqueId()" (valueChange)="bloqueId.set($event)">
+              @for (b of bloques.bloques(); track b.id) {
+                <mat-option [value]="b.id">{{ etiqueta(b) }}{{ b.completado ? '' : ' (sin completar)' }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <button mat-flat-button [disabled]="!bloque() || store.exportando()" (click)="exportar()">
+            <mat-icon>file_download</mat-icon> Exportar
           </button>
-        </div>
-      </mat-card>
-
-      @if (sesion.esAdmin()) {
-        <mat-card style="padding:20px" class="o369-stack">
-          <h3 style="margin:0">Toda la sede (solo administrador)</h3>
-          <p class="o369-muted">Genera un único Excel con todos los bloques de la sede activa, en pestañas separadas.</p>
-          <div class="o369-row">
-            <span style="flex:1"></span>
-            <button mat-flat-button color="primary" [disabled]="!currentSede.sedeId()" (click)="exportarSede()">
-              <mat-icon>file_download</mat-icon>
-              Exportar sede completa
-            </button>
-          </div>
-        </mat-card>
+        </section>
+      } @else if (!sedes.cargando() && !sedes.error()) {
+        <app-empty-state icon="location_on" title="Sin sede activa" message="Elige una sede para exportar sus bloques.">
+          <a mat-button routerLink="/app/sedes">Ir a Sedes</a>
+        </app-empty-state>
       }
     </div>
   `,
+  styles: `
+    .selector { flex: 1 1 280px; }
+  `,
 })
 export class ExportacionViewComponent {
-  private readonly api = inject(ExportacionApi);
-  private readonly bloquesApi = inject(BloquesApi);
-  private readonly notifier = inject(NotificationService);
-  readonly currentSede = inject(CurrentSedeStore);
-  readonly sesion = inject(SesionStore);
-
-  readonly bloques = signal<Bloque[]>([]);
-  bloqueIdSeleccionado: number | null = null;
+  readonly store = inject(ExportacionStore);
+  readonly bloques = inject(BloquesStore);
+  readonly sedes = inject(SedesStore);
+  readonly etiqueta = etiquetaExamen;
+  readonly bloqueId = signal<number | null>(null);
+  readonly bloque = computed(() => this.bloques.bloques().find((b) => b.id === this.bloqueId()));
 
   constructor() {
-    const sedeId = this.currentSede.sedeId();
-    if (sedeId) this.bloquesApi.listBySede(sedeId).subscribe((l) => this.bloques.set(l));
+    this.sedes.cargar();
+    this.bloques.cargar();
   }
 
-  exportarBloque(): void {
-    if (!this.bloqueIdSeleccionado) return;
-    this.api.exportarBloque(this.bloqueIdSeleccionado).subscribe({
-      next: (blob) => this.descargar(blob, `olimpiadas369-bloque-${this.bloqueIdSeleccionado}.xlsx`),
-      error: () => this.notifier.error('No se pudo generar el Excel.'),
-    });
+  exportar(): void {
+    const bloque = this.bloque();
+    if (bloque) this.store.exportarBloque(bloque);
   }
-
-  exportarSede(): void {
-    const sedeId = this.currentSede.sedeId();
-    if (!sedeId) return;
-    this.api.exportarSede(sedeId).subscribe({
-      next: (blob) => this.descargar(blob, `olimpiadas369-sede-${sedeId}.xlsx`),
-      error: () => this.notifier.error('No se pudo generar el Excel.'),
-    });
-  }
-
-  private descargar(blob: Blob, nombre: string): void {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = nombre;
-    a.click();
-    URL.revokeObjectURL(url);
-    this.notifier.success('Excel generado');
-  }
-
-  labelCurso(b: Bloque) { return CURSO_LABEL[b.curso] ?? b.curso; }
-  labelNivel(b: Bloque) { return NIVEL_LABEL[b.nivel] ?? b.nivel; }
 }

@@ -15,7 +15,7 @@ const PROHIBIDO = {
 };
 
 /** Contextos que todavía no pasaron a la estructura nueva. Cada rama quita el suyo. */
-const PENDIENTES = ['registro', 'exportacion', 'audit'];
+const PENDIENTES = ['audit'];
 
 const ubicar = (ruta) => {
   const [contexto, capa] = relative(APP, ruta).split(sep);

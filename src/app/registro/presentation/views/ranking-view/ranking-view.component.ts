@@ -1,90 +1,95 @@
-import { Component, inject, Input, OnInit, signal } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
-import { MatTableModule } from '@angular/material/table';
+import { Component, computed, effect, inject, input, numberAttribute, untracked } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { BloquesApi } from '../../../infrastructure/bloques-api/bloques-api';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { ExportacionStore } from '../../../../exportacion/application/exportacion.store';
 import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
-
-interface RankingRow {
-  posicion: number;
-  registroId: number;
-  nombre: string;
-  apellidos: string;
-  colegio: string;
-  puntaje: number;
-  horaFinalizacion: string | null;
-}
+import { BloquesStore } from '../../../application/bloques.store';
+import { RankingStore } from '../../../application/ranking.store';
+import { etiquetaExamen } from '../../../domain/model/examen';
 
 @Component({
   selector: 'app-ranking-view',
-  standalone: true,
-  imports: [MatCardModule, MatTableModule, MatIconModule, EmptyStateComponent],
+  imports: [MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule, EmptyStateComponent],
   template: `
     <div class="o369-page o369-stack">
-      <h1 class="o369-title">Ranking del bloque</h1>
-      <p class="o369-subtitle">
-        Orden por puntaje; desempate por hora de finalización. El ranking se calcula al vuelo
-        una vez el bloque se marca como completado.
-      </p>
-
-      @if (ranking().length === 0) {
-        <app-empty-state
-          icon="emoji_events"
-          title="Aún no hay ranking"
-          message="Marca el bloque como completado para generar el ranking final."
-        />
-      } @else {
-        <mat-card>
-          <table mat-table [dataSource]="ranking()" class="full-width">
-            <ng-container matColumnDef="posicion">
-              <th mat-header-cell *matHeaderCellDef>#</th>
-              <td mat-cell *matCellDef="let r">
-                @if (r.posicion <= 3) {
-                  <mat-icon class="medal medal-{{r.posicion}}">emoji_events</mat-icon>
-                }
-                {{ r.posicion }}
-              </td>
+      <div class="o369-row">
+        <div>
+          <h1 class="o369-title">Ranking</h1>
+          @if (bloque(); as b) {
+            <p class="o369-subtitle">{{ etiqueta(b) }}</p>
+          }
+        </div>
+        <span class="o369-spacer"></span>
+        @if (bloque(); as b) {
+          @if (store.ranking().length > 0) {
+            <button mat-button [disabled]="exportacion.exportando()" (click)="exportacion.exportarBloque(b)">
+              <mat-icon>file_download</mat-icon> Exportar a Excel
+            </button>
+          }
+        }
+      </div>
+      @if (store.cargando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      @if (store.error(); as error) {
+        <app-empty-state icon="cloud_off" title="No se pudo cargar" [message]="error">
+          <button mat-button (click)="store.cargar(bloqueId())">Reintentar</button>
+        </app-empty-state>
+      } @else if (store.ranking().length > 0) {
+        <p class="o369-subtitle">
+          @if (bloque()?.completado === false) {
+            Provisional: el bloque no está completado.
+          }
+          Los empates comparten puesto; todavía no se desempata por hora de finalización.
+        </p>
+        <div class="o369-card o369-tabla">
+          <table mat-table [dataSource]="store.ranking()" class="full-width">
+            <ng-container matColumnDef="puesto">
+              <th mat-header-cell *matHeaderCellDef>Puesto</th>
+              <td mat-cell *matCellDef="let p">{{ p.puesto }}</td>
             </ng-container>
             <ng-container matColumnDef="alumno">
               <th mat-header-cell *matHeaderCellDef>Alumno</th>
-              <td mat-cell *matCellDef="let r">{{ r.apellidos }}, {{ r.nombre }}</td>
+              <td mat-cell *matCellDef="let p">{{ p.registro.alumno ?? 'Sin nombre' }}</td>
             </ng-container>
             <ng-container matColumnDef="colegio">
               <th mat-header-cell *matHeaderCellDef>Colegio</th>
-              <td mat-cell *matCellDef="let r">{{ r.colegio }}</td>
+              <td mat-cell *matCellDef="let p">{{ p.registro.colegio ?? '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="correctas">
+              <th mat-header-cell *matHeaderCellDef>Correctas</th>
+              <td mat-cell *matCellDef="let p">{{ p.registro.correctas }}</td>
             </ng-container>
             <ng-container matColumnDef="puntaje">
               <th mat-header-cell *matHeaderCellDef>Puntaje</th>
-              <td mat-cell *matCellDef="let r"><strong>{{ r.puntaje }}</strong></td>
+              <td mat-cell *matCellDef="let p"><strong>{{ p.registro.puntaje }}</strong></td>
             </ng-container>
-            <ng-container matColumnDef="hora">
-              <th mat-header-cell *matHeaderCellDef>Hora</th>
-              <td mat-cell *matCellDef="let r">{{ r.horaFinalizacion ?? '—' }}</td>
-            </ng-container>
-            <tr mat-header-row *matHeaderRowDef="columns"></tr>
-            <tr mat-row *matRowDef="let row; columns: columns"></tr>
+            <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+            <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
           </table>
-        </mat-card>
+        </div>
+      } @else if (!store.cargando()) {
+        <app-empty-state icon="leaderboard" title="Aún no hay ranking" message="Aparecerá cuando haya fichas confirmadas." />
       }
     </div>
   `,
-  styles: [
-    `
-      .medal { color: var(--o369-text-muted); vertical-align: middle; margin-right: 4px; }
-      .medal-1 { color: #d4af37; }
-      .medal-2 { color: #9ca3af; }
-      .medal-3 { color: #b87333; }
-    `,
-  ],
 })
-export class RankingViewComponent implements OnInit {
-  @Input() bloqueId!: string;
+export class RankingViewComponent {
+  readonly bloqueId = input.required({ transform: numberAttribute });
+  readonly store = inject(RankingStore);
+  readonly exportacion = inject(ExportacionStore);
+  private readonly bloques = inject(BloquesStore);
+  readonly etiqueta = etiquetaExamen;
+  readonly columnas = ['puesto', 'alumno', 'colegio', 'correctas', 'puntaje'];
+  readonly bloque = computed(() => this.bloques.bloques().find((b) => b.id === this.bloqueId()));
 
-  private readonly api = inject(BloquesApi);
-  readonly ranking = signal<RankingRow[]>([]);
-  readonly columns = ['posicion', 'alumno', 'colegio', 'puntaje', 'hora'];
-
-  ngOnInit(): void {
-    this.api.ranking(Number(this.bloqueId)).subscribe((lista) => this.ranking.set(lista));
+  constructor() {
+    this.bloques.cargar();
+    effect(() => {
+      const bloqueId = this.bloqueId();
+      untracked(() => this.store.cargar(bloqueId));
+    });
   }
 }
