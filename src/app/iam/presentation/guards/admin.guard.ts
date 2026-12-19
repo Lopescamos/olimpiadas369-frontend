@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { CurrentUserService } from '../current-user.service';
-import { NotificationService } from '../../../shared/presentation/services/notification.service';
+import { NotificationService } from '../../../shared/application/notification.service';
 
 export const adminGuard: CanActivateFn = () => {
   const currentUser = inject(CurrentUserService);

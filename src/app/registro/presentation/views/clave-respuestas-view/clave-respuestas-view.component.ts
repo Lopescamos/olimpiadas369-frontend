@@ -10,7 +10,7 @@ import { Curso, CURSO_LABEL } from '../../../domain/model/curso.enum';
 import { Nivel, NIVEL_LABEL } from '../../../domain/model/nivel.enum';
 import { GRADOS_POR_NIVEL } from '../../../domain/model/grado.enum';
 import { Opcion, OPCIONES } from '../../../domain/model/opcion.enum';
-import { NotificationService } from '../../../../shared/presentation/services/notification.service';
+import { NotificationService } from '../../../../shared/application/notification.service';
 import { ClaveRespuestas } from '../../../domain/model/clave-respuestas.entity';
 
 @Component({

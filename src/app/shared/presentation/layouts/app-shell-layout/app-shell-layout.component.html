@@ -1,10 +1,15 @@
 <mat-sidenav-container class="shell">
-  <mat-sidenav #sidenav mode="side" [opened]="opened()" class="side">
+  <mat-sidenav
+    [mode]="esCelular() ? 'over' : 'side'"
+    [opened]="opened()"
+    (closedStart)="opened.set(false)"
+    class="side"
+  >
     <div class="brand">
       <div class="brand-mark">O369</div>
       <div class="brand-name">Olimpiadas 369</div>
     </div>
-    <mat-nav-list>
+    <mat-nav-list (click)="alNavegar()">
       <a mat-list-item routerLink="/app/dashboard" routerLinkActive="active">
         <mat-icon matListItemIcon>home</mat-icon>
         <span matListItemTitle>Inicio</span>
@@ -40,7 +45,7 @@
 
   <mat-sidenav-content>
     <mat-toolbar class="topbar">
-      <button mat-icon-button (click)="toggle()">
+      <button mat-icon-button aria-label="Mostrar u ocultar el menú" (click)="toggle()">
         <mat-icon>menu</mat-icon>
       </button>
       <span class="spacer"></span>

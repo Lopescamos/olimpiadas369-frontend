@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ImagenesApi } from '../../../infrastructure/imagenes-api/imagenes-api';
-import { NotificationService } from '../../../../shared/presentation/services/notification.service';
+import { NotificationService } from '../../../../shared/application/notification.service';
 
 @Component({
   selector: 'app-upload-lote-view',

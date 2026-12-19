@@ -9,9 +9,9 @@ import { MatInputModule } from '@angular/material/input';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SedesApi } from '../../../infrastructure/sedes-api/sedes-api';
 import { Sede } from '../../../domain/model/sede.entity';
-import { CurrentSedeService } from '../../../../shared/presentation/services/current-sede.service';
+import { CurrentSedeStore } from '../../../../shared/application/current-sede.store';
 import { CurrentUserService } from '../../../../iam/presentation/current-user.service';
-import { NotificationService } from '../../../../shared/presentation/services/notification.service';
+import { NotificationService } from '../../../../shared/application/notification.service';
 import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
 import { Component as NgComponent, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -105,7 +105,7 @@ export class SedesViewComponent {
   private readonly router = inject(Router);
   private readonly notifier = inject(NotificationService);
   readonly currentUser = inject(CurrentUserService);
-  readonly currentSedeSvc = inject(CurrentSedeService);
+  readonly currentSedeSvc = inject(CurrentSedeStore);
 
   readonly sedes = signal<Sede[]>([]);
 

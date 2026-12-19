@@ -8,7 +8,7 @@ import { Injectable, signal } from '@angular/core';
 const STORAGE_KEY = 'o369-current-sede-id';
 
 @Injectable({ providedIn: 'root' })
-export class CurrentSedeService {
+export class CurrentSedeStore {
   readonly sedeId = signal<number | null>(this.readInitial());
 
   private readInitial(): number | null {

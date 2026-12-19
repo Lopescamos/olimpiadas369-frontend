@@ -11,7 +11,7 @@ import { UsuariosApi } from '../../../infrastructure/usuarios-api/usuarios-api';
 import { Rol } from '../../../domain/model/rol.enum';
 import { SedesApi } from '../../../../registro/infrastructure/sedes-api/sedes-api';
 import { Sede } from '../../../../registro/domain/model/sede.entity';
-import { NotificationService } from '../../../../shared/presentation/services/notification.service';
+import { NotificationService } from '../../../../shared/application/notification.service';
 
 @Component({
   selector: 'app-invitar-usuario-view',

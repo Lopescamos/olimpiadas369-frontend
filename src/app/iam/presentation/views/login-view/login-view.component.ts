@@ -8,7 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthenticationApi } from '../../../infrastructure/authentication-api/authentication-api';
 import { CurrentUserService } from '../../current-user.service';
-import { NotificationService } from '../../../../shared/presentation/services/notification.service';
+import { NotificationService } from '../../../../shared/application/notification.service';
 
 @Component({
   selector: 'app-login-view',

@@ -7,7 +7,7 @@ import { SedesApi } from '../../../infrastructure/sedes-api/sedes-api';
 import { BloquesApi } from '../../../infrastructure/bloques-api/bloques-api';
 import { Sede } from '../../../domain/model/sede.entity';
 import { Bloque } from '../../../domain/model/bloque.entity';
-import { CurrentSedeService } from '../../../../shared/presentation/services/current-sede.service';
+import { CurrentSedeStore } from '../../../../shared/application/current-sede.store';
 import { CurrentUserService } from '../../../../iam/presentation/current-user.service';
 import { CURSO_LABEL } from '../../../domain/model/curso.enum';
 import { NIVEL_LABEL } from '../../../domain/model/nivel.enum';
@@ -86,7 +86,7 @@ export class DashboardViewComponent {
   private readonly bloquesApi = inject(BloquesApi);
   readonly currentSede = signal<Sede | null>(null);
   readonly currentUser = inject(CurrentUserService);
-  private readonly currentSedeSvc = inject(CurrentSedeService);
+  private readonly currentSedeSvc = inject(CurrentSedeStore);
 
   readonly misBloques = signal<Bloque[]>([]);
   readonly bloquesPendientes = signal(0);

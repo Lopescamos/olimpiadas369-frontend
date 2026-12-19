@@ -1,4 +1,4 @@
-import { BaseEntity } from '../../../shared/infrastructure/base-entity';
+import { BaseEntity } from '../../../shared/domain/model/base-entity';
 import { EstadoLote } from './estado-lote.enum';
 
 export class Lote implements BaseEntity {
