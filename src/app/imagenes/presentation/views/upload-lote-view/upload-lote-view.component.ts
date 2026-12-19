@@ -1,134 +1,130 @@
-import { Component, inject, Input, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
+import { Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { ImagenesApi } from '../../../infrastructure/imagenes-api/imagenes-api';
-import { NotificationService } from '../../../../shared/application/notification.service';
+import { BloquesStore } from '../../../../registro/application/bloques.store';
+import { etiquetaExamen } from '../../../../registro/domain/model/examen';
+import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
+import { CapturaStore } from '../../../application/captura.store';
+import { EstadoFoto } from '../../../domain/model/foto-en-cola';
+
+const ESTADOS: Record<EstadoFoto, string> = {
+  PENDIENTE: 'Pendiente',
+  SUBIENDO: 'Subiendo',
+  PROCESANDO: 'Leyendo datos',
+  LISTA: 'Lista',
+  ERROR: 'Error',
+};
 
 @Component({
   selector: 'app-upload-lote-view',
-  standalone: true,
-  imports: [MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, EmptyStateComponent],
+  host: { '(window:beforeunload)': 'alCerrar($event)' },
   template: `
     <div class="o369-page o369-stack">
-      <h1 class="o369-title">
-        {{ reemplazarRegistroId ? 'Reemplazar foto de ficha' : 'Subir lote de fichas' }}
-      </h1>
-      <p class="o369-subtitle">
-        @if (reemplazarRegistroId) {
-          Sube la nueva foto para la ficha #{{ reemplazarRegistroId }}. Se reanalizará con IA y se regenerarán sus datos.
-        } @else {
-          La captura habitual se hace desde la app móvil. Esta pantalla web es de respaldo para subir fotos desde laptop.
-        }
+      <div>
+        <h1 class="o369-title">Subir fotos</h1>
+        <p class="o369-subtitle">{{ bloque() }}</p>
+      </div>
+      <p class="aviso" role="note">
+        Usa solo fichas de prueba: el tapado automático del DNI y del celular todavía no está ajustado a la ficha real.
       </p>
-
-      <mat-card style="padding:24px" class="o369-stack">
-        <div class="dropzone" (click)="fileInput.click()" (drop)="onDrop($event)" (dragover)="$event.preventDefault()">
-          <mat-icon style="font-size:40px;width:40px;height:40px">cloud_upload</mat-icon>
-          <div><strong>Haz clic o arrastra aquí tus fotos</strong></div>
-          <div class="o369-muted">JPG o PNG, una foto por ficha</div>
-          <input
-            #fileInput
-            type="file"
-            multiple
-            accept="image/*"
-            hidden
-            (change)="onFileSelect($event)"
-          />
-        </div>
-
-        @if (archivos().length > 0) {
-          <div class="o369-stack">
-            <strong>{{ archivos().length }} foto(s) seleccionadas</strong>
-            <div class="files">
-              @for (f of archivos(); track f.name) {
-                <div class="file"><mat-icon>image</mat-icon> {{ f.name }}</div>
+      @if (!disponible()) {
+        <app-empty-state icon="hourglass_top" title="Hay otra subida en curso" message="Espera a que termine la del otro bloque.">
+          <a mat-button routerLink="/app/lotes/subir" [queryParams]="{ bloqueId: store.bloqueId() }">Ver esa subida</a>
+        </app-empty-state>
+      } @else {
+        <button
+          type="button"
+          class="zona"
+          [disabled]="store.subiendo()"
+          (click)="selector.click()"
+          (dragover)="$event.preventDefault()"
+          (drop)="soltar($event)"
+        >
+          <mat-icon>add_photo_alternate</mat-icon>
+          <strong>Elige o arrastra las fotos</strong>
+          <span class="o369-muted">JPG o PNG, una por ficha, hasta 15 MB</span>
+        </button>
+        <input #selector type="file" multiple accept="image/jpeg,image/png" hidden (change)="elegir(selector)" />
+        @if (store.fotos().length > 0) {
+          <section class="o369-card o369-stack">
+            <div class="o369-row">
+              <strong>{{ store.listas() }} de {{ store.fotos().length }} listas</strong>
+              <span class="o369-spacer"></span>
+              @if (store.porSubir() > 0) {
+                <button mat-flat-button [disabled]="store.subiendo()" (click)="store.subir()">
+                  {{ store.conError() > 0 ? 'Reintentar las que faltan' : 'Subir' }}
+                </button>
+              } @else {
+                <a mat-flat-button [routerLink]="['/app/bloques', bloqueId(), 'revision']">Revisar fichas</a>
               }
             </div>
-          </div>
+            @if (store.subiendo()) {
+              <mat-progress-bar mode="determinate" [value]="(store.listas() / store.fotos().length) * 100" />
+            }
+            <ul class="fotos">
+              @for (f of store.fotos(); track f.clave) {
+                <li>
+                  <span class="nombre">{{ f.archivo.name }}</span>
+                  <span class="o369-tag" [class.ok]="f.estado === 'LISTA'" [class.aviso]="f.estado === 'ERROR'">{{ ESTADOS[f.estado] }}</span>
+                  @if (f.imagenId === null && !store.subiendo()) {
+                    <button mat-icon-button [attr.aria-label]="'Quitar ' + f.archivo.name" (click)="store.quitar(f)"><mat-icon>close</mat-icon></button>
+                  }
+                  @if (f.error) {
+                    <span class="o369-error detalle">{{ f.error }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
         }
-
-        @if (uploading()) {
-          <mat-progress-bar mode="determinate" [value]="progreso()" />
-        }
-
-        <div class="o369-row">
-          <span style="flex:1"></span>
-          <button mat-button (click)="cancelar()">Cancelar</button>
-          <button
-            mat-flat-button
-            color="primary"
-            [disabled]="archivos().length === 0 || uploading()"
-            (click)="subir()"
-          >
-            Subir
-          </button>
-        </div>
-      </mat-card>
+      }
     </div>
   `,
-  styles: [
-    `
-      .dropzone { border: 2px dashed var(--o369-border); border-radius: 8px; padding: 40px; text-align: center; cursor: pointer; transition: border-color .15s ease; }
-      .dropzone:hover { border-color: var(--o369-primary); }
-      .files { display: flex; flex-direction: column; gap: 4px; max-height: 240px; overflow-y: auto; }
-      .file { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--o369-text-muted); }
-    `,
-  ],
+  styles: `
+    .aviso { margin: 0; padding: 12px 16px; border-radius: var(--o369-radius); background: #fef3c7; color: #78350f; }
+    .zona { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 32px 16px; border: 2px dashed var(--o369-border); border-radius: var(--o369-radius); background: var(--o369-surface); font: inherit; color: inherit; cursor: pointer; }
+    .zona:hover:enabled { border-color: var(--o369-primary); }
+    .zona:disabled { cursor: default; opacity: 0.6; }
+    .fotos { list-style: none; margin: 0; padding: 0; }
+    .fotos li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--o369-border); }
+    .nombre { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .detalle { flex-basis: 100%; padding-bottom: 8px; font-size: 13px; }
+  `,
 })
 export class UploadLoteViewComponent {
-  @Input() bloqueId?: string;
-  @Input() reemplazarRegistroId?: string;
+  readonly bloqueId = input.required({ transform: numberAttribute });
+  readonly store = inject(CapturaStore);
+  private readonly bloques = inject(BloquesStore);
+  readonly ESTADOS = ESTADOS;
+  readonly disponible = signal(true);
+  readonly bloque = computed(() => {
+    const bloque = this.bloques.bloques().find((b) => b.id === this.bloqueId());
+    return bloque ? etiquetaExamen(bloque) : '';
+  });
 
-  private readonly api = inject(ImagenesApi);
-  private readonly router = inject(Router);
-  private readonly notifier = inject(NotificationService);
-
-  readonly archivos = signal<File[]>([]);
-  readonly uploading = signal(false);
-  readonly progreso = signal(0);
-
-  onFileSelect(event: Event): void {
-    const files = (event.target as HTMLInputElement).files;
-    if (files) this.archivos.set(Array.from(files));
+  constructor() {
+    this.bloques.cargar();
+    effect(() => {
+      const bloqueId = this.bloqueId();
+      untracked(() => this.disponible.set(this.store.preparar(bloqueId)));
+    });
   }
 
-  onDrop(event: DragEvent): void {
-    event.preventDefault();
-    const files = event.dataTransfer?.files;
-    if (files) this.archivos.set(Array.from(files));
+  elegir(selector: HTMLInputElement): void {
+    this.store.agregar(Array.from(selector.files ?? []));
+    selector.value = '';
   }
 
-  subir(): void {
-    this.uploading.set(true);
-    if (this.reemplazarRegistroId) {
-      this.api.reemplazarFoto(Number(this.reemplazarRegistroId), this.archivos()[0]).subscribe({
-        next: () => {
-          this.notifier.success('Foto reemplazada. Se está reanalizando con IA.');
-          this.router.navigate(['/app/bloques', this.bloqueId, 'revision']);
-        },
-        error: () => {
-          this.notifier.error('No se pudo subir la foto.');
-          this.uploading.set(false);
-        },
-      });
-    } else {
-      this.api.subirLote(Number(this.bloqueId), this.archivos()).subscribe({
-        next: (r) => {
-          this.notifier.success(`Lote subido (${r.totalFotos} fotos). En procesamiento por IA.`);
-          this.router.navigate(['/app/bloques', this.bloqueId, 'revision']);
-        },
-        error: () => {
-          this.notifier.error('No se pudo subir el lote.');
-          this.uploading.set(false);
-        },
-      });
-    }
+  soltar(evento: DragEvent): void {
+    evento.preventDefault();
+    if (!this.store.subiendo()) this.store.agregar(Array.from(evento.dataTransfer?.files ?? []));
   }
 
-  cancelar(): void {
-    this.router.navigateByUrl('/app/bloques');
+  /** Cerrar la pestaña corta la subida: el navegador pide confirmar. */
+  alCerrar(evento: BeforeUnloadEvent): void {
+    if (this.store.subiendo()) evento.preventDefault();
   }
 }
