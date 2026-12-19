@@ -1,13 +1,13 @@
 # Estado — Bounded Context: Registro
 
-**Estado global:** en curso, por ramas. Actualizado 2026-12-19.
+**Estado global:** implementado con lo que ofrece la API; la revisión es parcial. Actualizado 2026-12-19.
 
 | Parte | Rama | Estado |
 |---|---|---|
 | Sedes, bloques e inicio | `feature/sedes-bloques` | Implementado |
 | Claves de respuestas | `feature/claves` | Implementado |
 | Revisión de fichas | `feature/revision` | Parcial: lo demás depende del backend |
-| Ranking | `feature/ranking-exportacion` | Pendiente |
+| Ranking | `feature/ranking-exportacion` | Implementado, sin desempate por hora |
 
 ## Sedes y bloques
 
@@ -81,3 +81,12 @@ otro equipo **no aparecen**. Se elimina cuando exista `GET /registros?bloqueId=&
 - [ ] Ver y corregir las 20 respuestas, los datos del alumno y anular preguntas.
 - [ ] Sugerencias de apellidos y colegios.
 - [ ] Rechazar una ficha que ya está revisando otra persona, y poder soltarla.
+
+## Ranking
+
+**Lo que ya existe:** `RankingStore`, `calcularRanking` y su vista. Tests: `calcularRanking` (2).
+
+`/bloques/{id}/ranking` no existe, así que la web lo calcula con las fichas confirmadas. Los empates
+comparten puesto.
+
+**Depende del backend:** [ ] La hora de finalización, para desempatar (RF-42).
