@@ -49,7 +49,7 @@ import { ClaveRespuestas } from '../../../domain/model/clave-respuestas.entity';
           <mat-form-field appearance="outline">
             <mat-label>Grado</mat-label>
             <mat-select formControlName="grado">
-              @for (g of gradosDisponibles; track g.value) { <mat-option [value]="g.value">{{ g.label }}</mat-option> }
+              @for (g of gradosDisponibles; track g) { <mat-option [value]="g">{{ g }}</mat-option> }
             </mat-select>
           </mat-form-field>
           <span style="flex:1"></span>

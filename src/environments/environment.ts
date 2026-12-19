@@ -1,6 +1,7 @@
 export const environment = {
   production: false,
-  apiBaseUrl: 'http://localhost:8080',
+  // Debe coincidir con SERVER_PORT en el .env del backend.
+  apiBaseUrl: 'http://localhost:8081',
   endpoints: {
     authentication: '/api/v1/auth',
     usuarios: '/api/v1/usuarios',

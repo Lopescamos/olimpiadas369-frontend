@@ -1,27 +1,25 @@
 import { BaseEntity } from '../../../shared/domain/model/base-entity';
 import { Curso } from './curso.enum';
+import { Examen } from './examen';
+import { Grado } from './grado.enum';
 import { Nivel } from './nivel.enum';
 
-export class Bloque implements BaseEntity {
+export type EstadoBloque = 'LIBRE' | 'TOMADO' | 'COMPLETADO';
+
+export class Bloque implements BaseEntity, Examen {
   constructor(
-    public readonly id: number,
-    public readonly sedeId: number,
-    public readonly curso: Curso,
-    public readonly nivel: Nivel,
-    public readonly grado: string,
-    public readonly completado: boolean,
-    public readonly bloqueadoPor: number | null,
-    public readonly claveCargada: boolean,
-    public readonly totalRegistros: number,
-    public readonly registrosConfirmados: number,
+    readonly id: number,
+    readonly sedeId: number,
+    readonly curso: Curso,
+    readonly nivel: Nivel,
+    readonly grado: Grado,
+    readonly tutorAsignadoId: number | null,
+    readonly bloqueadoDesde: Date | null,
+    readonly completado: boolean,
   ) {}
 
-  get avance(): number {
-    if (this.totalRegistros === 0) return 0;
-    return this.registrosConfirmados / this.totalRegistros;
-  }
-
-  get listoParaCapturar(): boolean {
-    return this.claveCargada;
+  get estado(): EstadoBloque {
+    if (this.completado) return 'COMPLETADO';
+    return this.bloqueadoDesde ? 'TOMADO' : 'LIBRE';
   }
 }

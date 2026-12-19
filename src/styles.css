@@ -39,3 +39,4 @@ body { font-family: 'Inter', Roboto, system-ui, -apple-system, sans-serif; backg
 .o369-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: var(--o369-surface-alt); color: var(--o369-text-muted); }
 .o369-tag.ok { background: #d1fae5; color: var(--o369-success); }
 .o369-tag.aviso { background: #fef3c7; color: var(--o369-warning); }
+.o369-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: var(--o369-space-3); }

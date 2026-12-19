@@ -1,24 +1,35 @@
 import { Nivel } from './nivel.enum';
 
-export const GRADOS_POR_NIVEL: Record<Nivel, { value: string; label: string }[]> = {
-  [Nivel.Inicial]: [
-    { value: 'INICIAL_3', label: '3 años' },
-    { value: 'INICIAL_4', label: '4 años' },
-    { value: 'INICIAL_5', label: '5 años' },
-  ],
-  [Nivel.Primaria]: [
-    { value: 'PRIMARIA_1', label: '1° Primaria' },
-    { value: 'PRIMARIA_2', label: '2° Primaria' },
-    { value: 'PRIMARIA_3', label: '3° Primaria' },
-    { value: 'PRIMARIA_4', label: '4° Primaria' },
-    { value: 'PRIMARIA_5', label: '5° Primaria' },
-    { value: 'PRIMARIA_6', label: '6° Primaria' },
-  ],
-  [Nivel.Secundaria]: [
-    { value: 'SECUNDARIA_1', label: '1° Secundaria' },
-    { value: 'SECUNDARIA_2', label: '2° Secundaria' },
-    { value: 'SECUNDARIA_3', label: '3° Secundaria' },
-    { value: 'SECUNDARIA_4', label: '4° Secundaria' },
-    { value: 'SECUNDARIA_5', label: '5° Secundaria' },
-  ],
+/** `CUARTO` puede ser de Primaria o de Secundaria: el grado siempre va junto con el nivel. */
+export enum Grado {
+  Tres = 'TRES',
+  Cuatro = 'CUATRO',
+  Cinco = 'CINCO',
+  Primero = 'PRIMERO',
+  Segundo = 'SEGUNDO',
+  Tercero = 'TERCERO',
+  Cuarto = 'CUARTO',
+  Quinto = 'QUINTO',
+  Sexto = 'SEXTO',
+}
+
+export const GRADO_LABEL: Record<Grado, string> = {
+  [Grado.Tres]: '3 años',
+  [Grado.Cuatro]: '4 años',
+  [Grado.Cinco]: '5 años',
+  [Grado.Primero]: '1.º',
+  [Grado.Segundo]: '2.º',
+  [Grado.Tercero]: '3.º',
+  [Grado.Cuarto]: '4.º',
+  [Grado.Quinto]: '5.º',
+  [Grado.Sexto]: '6.º',
+};
+
+const SECUNDARIA = [Grado.Primero, Grado.Segundo, Grado.Tercero, Grado.Cuarto, Grado.Quinto];
+
+/** El backend acepta combinaciones imposibles (Inicial + sexto): aquí se evitan. */
+export const GRADOS_POR_NIVEL: Record<Nivel, Grado[]> = {
+  [Nivel.Inicial]: [Grado.Tres, Grado.Cuatro, Grado.Cinco],
+  [Nivel.Primaria]: [...SECUNDARIA, Grado.Sexto],
+  [Nivel.Secundaria]: SECUNDARIA,
 };
