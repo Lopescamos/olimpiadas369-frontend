@@ -7,11 +7,19 @@ import { ExportacionStore } from '../../../../exportacion/application/exportacio
 import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
 import { BloquesStore } from '../../../application/bloques.store';
 import { RankingStore } from '../../../application/ranking.store';
+import { CompletarBloqueButtonComponent } from '../../components/completar-bloque-button.component';
 import { etiquetaExamen } from '../../../domain/model/examen';
 
 @Component({
   selector: 'app-ranking-view',
-  imports: [MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule, EmptyStateComponent],
+  imports: [
+    MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule,
+    MatTableModule,
+    CompletarBloqueButtonComponent,
+    EmptyStateComponent,
+  ],
   template: `
     <div class="o369-page o369-stack">
       <div class="o369-row">
@@ -23,6 +31,7 @@ import { etiquetaExamen } from '../../../domain/model/examen';
         </div>
         <span class="o369-spacer"></span>
         @if (bloque(); as b) {
+          <app-completar-bloque-button [bloque]="b" />
           @if (store.ranking().length > 0) {
             <button mat-button [disabled]="exportacion.exportando()" (click)="exportacion.exportarBloque(b)">
               <mat-icon>file_download</mat-icon> Exportar a Excel
@@ -55,8 +64,8 @@ import { etiquetaExamen } from '../../../domain/model/examen';
               <td mat-cell *matCellDef="let p">{{ p.registro.alumno ?? 'Sin nombre' }}</td>
             </ng-container>
             <ng-container matColumnDef="colegio">
-              <th mat-header-cell *matHeaderCellDef>Colegio</th>
-              <td mat-cell *matCellDef="let p">{{ p.registro.colegio ?? '—' }}</td>
+              <th mat-header-cell *matHeaderCellDef class="o369-solo-ancho">Colegio</th>
+              <td mat-cell *matCellDef="let p" class="o369-solo-ancho">{{ p.registro.colegio ?? '—' }}</td>
             </ng-container>
             <ng-container matColumnDef="correctas">
               <th mat-header-cell *matHeaderCellDef>Correctas</th>

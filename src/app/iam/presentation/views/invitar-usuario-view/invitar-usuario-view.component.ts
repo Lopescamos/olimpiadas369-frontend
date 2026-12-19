@@ -6,9 +6,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../../../../shared/presentation/components/confirm-dialog/confirm-dialog.component';
 import { UsuariosStore } from '../../../application/usuarios.store';
 import { Rol } from '../../../domain/model/rol.enum';
+import { Usuario } from '../../../domain/model/usuario.entity';
 import { SedesStore } from '../../../../registro/application/sedes.store';
 
 @Component({
@@ -20,7 +22,6 @@ import { SedesStore } from '../../../../registro/application/sedes.store';
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
-    MatIconModule,
   ],
   template: `
     <div class="o369-page o369-stack">
@@ -69,6 +70,7 @@ import { SedesStore } from '../../../../registro/application/sedes.store';
 export class InvitarUsuarioViewComponent {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
   readonly usuarios = inject(UsuariosStore);
   readonly sedes = inject(SedesStore);
 
@@ -87,7 +89,36 @@ export class InvitarUsuarioViewComponent {
 
   submit(): void {
     if (this.form.invalid || this.usuarios.guardando()) return;
-    this.usuarios.invitar(this.form.getRawValue(), () => this.volver());
+    const invitacion = this.form.getRawValue();
+    this.usuarios.invitar(
+      invitacion,
+      () => this.volver(),
+      (existente) => this.ofrecerReincorporar(existente, invitacion.sedeId),
+    );
+  }
+
+  private ofrecerReincorporar(usuario: Usuario, sedeId: number | null): void {
+    const sede = this.sedes.sedes().find((s) => s.id === sedeId);
+    if (usuario.estaActivo && !sede) {
+      this.usuarios.avisarCuentaActiva(usuario);
+      return;
+    }
+    const acciones = [
+      usuario.estaActivo ? null : 'reactivar su cuenta',
+      sede ? `asignarla a ${sede.nombre}` : null,
+    ].filter(Boolean);
+    this.dialog
+      .open(ConfirmDialogComponent, {
+        data: {
+          title: 'Esa persona ya tiene cuenta',
+          message: `${usuario.nombreCompleto} (${usuario.correo}) ya colaboró antes. ¿Quieres ${acciones.join(' y ')}? Conserva su contraseña, su rol y su historial.`,
+          confirmLabel: usuario.estaActivo ? 'Asignar' : 'Reactivar',
+        },
+      })
+      .afterClosed()
+      .subscribe((ok) => {
+        if (ok) this.usuarios.reincorporar(usuario, sede?.id ?? null, () => this.volver());
+      });
   }
 
   volver(): void {

@@ -1,6 +1,7 @@
 import { PercentPipe } from '@angular/common';
 import { Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { environment } from '../../../../../environments/environment';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -23,8 +24,10 @@ export class RevisionRegistroViewComponent {
   readonly store = inject(RevisionStore);
   private readonly bloques = inject(BloquesStore);
   private readonly dialog = inject(MatDialog);
+  readonly subidaDeFotos = environment.subidaDeFotos;
   readonly ESTADO = ESTADO_REGISTRO_LABEL;
   readonly columnas = ['alumno', 'colegio', 'puntaje', 'ver'];
+  readonly fotoCargada = signal<string | null>(null);
   /** URL que el navegador no pudo mostrar. */
   readonly fotoFallida = signal<string | null>(null);
   readonly bloque = computed(() => {

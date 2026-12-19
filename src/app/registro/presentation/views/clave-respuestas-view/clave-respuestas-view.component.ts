@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ClavesStore } from '../../../application/claves.store';
 import { ClaveRespuestas, TOTAL_PREGUNTAS } from '../../../domain/model/clave-respuestas.entity';
@@ -22,6 +24,8 @@ const sinResponder = (): (Opcion | null)[] => Array(TOTAL_PREGUNTAS).fill(null);
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
     MatProgressBarModule,
     ExamenFieldsComponent,
     OpcionesPreguntaComponent,
@@ -48,7 +52,7 @@ const sinResponder = (): (Opcion | null)[] => Array(TOTAL_PREGUNTAS).fill(null);
             <h2 class="o369-title">{{ etiqueta(r.examen) }}</h2>
             <p class="o369-subtitle">
               @if (r.clave; as clave) {
-                Versión {{ clave.version }}. Para cambiar una respuesta, corrige esa pregunta.
+                Versión {{ clave.version }}. Usa el menú de cada pregunta para corregirla o dar el punto a todos.
               } @else {
                 Todavía no tiene clave. Marca las {{ total }} respuestas correctas.
               }
@@ -65,7 +69,25 @@ const sinResponder = (): (Opcion | null)[] => Array(TOTAL_PREGUNTAS).fill(null);
                   (valorChange)="marcar($index, $event)"
                 />
                 @if (r.clave; as clave) {
-                  <button mat-button [disabled]="store.guardando()" (click)="corregir(clave, $index + 1)">Corregir</button>
+                  @let numero = $index + 1;
+                  <button
+                    mat-icon-button
+                    [disabled]="store.guardando()"
+                    [matMenuTriggerFor]="menu"
+                    [attr.aria-label]="'Acciones de la pregunta ' + numero"
+                  >
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu #menu="matMenu">
+                    <button mat-menu-item (click)="cambiar(clave, numero, Tipo.ErrorRegistro)">Corregir opción</button>
+                    <button
+                      mat-menu-item
+                      [disabled]="invalidadas().has(numero)"
+                      (click)="cambiar(clave, numero, Tipo.PreguntaMalPlanteada)"
+                    >
+                      {{ invalidadas().has(numero) ? 'Ya se dio el punto a todos' : 'Dar el punto a todos' }}
+                    </button>
+                  </mat-menu>
                 }
               </div>
             }
@@ -124,6 +146,16 @@ export class ClaveRespuestasViewComponent {
   readonly nuevas = signal(sinResponder());
   readonly marcadas = computed(() => this.nuevas().filter((o) => o !== null).length);
 
+  /** Repetir el Caso B en una pregunta volvería a sumar el punto, y el backend no lo impide. */
+  readonly invalidadas = computed(
+    () =>
+      new Set(
+        (this.store.resultado()?.correcciones ?? [])
+          .filter((c) => c.tipo === TipoCorreccion.PreguntaMalPlanteada)
+          .map((c) => c.numeroPregunta),
+      ),
+  );
+
   constructor() {
     this.store.limpiar();
   }
@@ -146,13 +178,10 @@ export class ClaveRespuestasViewComponent {
     if (examen && respuestas.length === TOTAL_PREGUNTAS) this.store.crear(examen, respuestas);
   }
 
-  corregir(clave: ClaveRespuestas, numeroPregunta: number): void {
-    const yaInvalidada = (this.store.resultado()?.correcciones ?? []).some(
-      (c) => c.tipo === TipoCorreccion.PreguntaMalPlanteada && c.numeroPregunta === numeroPregunta,
-    );
+  cambiar(clave: ClaveRespuestas, numeroPregunta: number, tipo: TipoCorreccion): void {
     this.dialog
       .open(CorregirPreguntaDialogComponent, {
-        data: { numeroPregunta, opcionActual: clave.respuestas[numeroPregunta - 1], yaInvalidada },
+        data: { tipo, numeroPregunta, opcionActual: clave.respuestas[numeroPregunta - 1] },
       })
       .afterClosed()
       .subscribe((cambio) => {

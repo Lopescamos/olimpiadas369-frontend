@@ -26,7 +26,7 @@ import { ExportacionStore } from '../../../application/exportacion.store';
     <div class="o369-page o369-stack">
       <div>
         <h1 class="o369-title">Exportar a Excel</h1>
-        <p class="o369-subtitle">Incluye solo las fichas confirmadas del bloque, ordenadas por puntaje.</p>
+        <p class="o369-subtitle">Incluye todas las fichas confirmadas del bloque, ordenadas por puntaje.</p>
       </div>
       @if (bloques.cargando() || sedes.cargando() || store.exportando()) {
         <mat-progress-bar mode="indeterminate" />

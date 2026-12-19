@@ -12,8 +12,8 @@ import { Opcion } from '../domain/model/opcion.enum';
 import { ClavesStore } from './claves.store';
 
 const URL = `${environment.apiBaseUrl}/api/v1/claves`;
-const EXAMEN = { curso: Curso.Ciencia, nivel: Nivel.Primaria, grado: Grado.Tercero };
-const BUSCAR = `${URL}?curso=CIENCIA&nivel=PRIMARIA&grado=TERCERO`;
+const EXAMEN = { curso: Curso.Comunicacion, nivel: Nivel.Primaria, grado: Grado.Tercero };
+const BUSCAR = `${URL}?curso=COMUNICACION&nivel=PRIMARIA&grado=TERCERO`;
 /** A propósito en desorden: la API no garantiza el orden. */
 const CLAVE = {
   id: 3,

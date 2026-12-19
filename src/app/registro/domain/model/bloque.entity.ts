@@ -6,6 +6,12 @@ import { Nivel } from './nivel.enum';
 
 export type EstadoBloque = 'LIBRE' | 'TOMADO' | 'COMPLETADO';
 
+export const ESTADO_BLOQUE_LABEL: Record<EstadoBloque, string> = {
+  LIBRE: 'Libre',
+  TOMADO: 'En curso',
+  COMPLETADO: 'Completado',
+};
+
 export class Bloque implements BaseEntity, Examen {
   constructor(
     readonly id: number,

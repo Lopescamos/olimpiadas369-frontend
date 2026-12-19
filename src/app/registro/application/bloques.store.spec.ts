@@ -11,7 +11,7 @@ import { Nivel } from '../domain/model/nivel.enum';
 import { BloquesStore } from './bloques.store';
 
 const URL = `${environment.apiBaseUrl}/api/v1/bloques`;
-const EXAMEN = { curso: Curso.Ciencia, nivel: Nivel.Primaria, grado: Grado.Tercero };
+const EXAMEN = { curso: Curso.Comunicacion, nivel: Nivel.Primaria, grado: Grado.Tercero };
 
 describe('BloquesStore', () => {
   let backend: HttpTestingController;

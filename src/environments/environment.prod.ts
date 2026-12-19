@@ -1,6 +1,7 @@
 export const environment = {
   production: true,
   apiBaseUrl: 'https://olimpiadas369-backend.onrender.com',
+  subidaDeFotos: false,
   endpoints: {
     authentication: '/api/v1/auth',
     usuarios: '/api/v1/usuarios',

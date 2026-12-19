@@ -3,17 +3,15 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatRadioModule } from '@angular/material/radio';
 import { CambioClave } from '../../application/services/corregir-clave.use-case';
 import { TipoCorreccion } from '../../domain/model/correccion-clave.entity';
 import { Opcion } from '../../domain/model/opcion.enum';
 import { OpcionesPreguntaComponent } from './opciones-pregunta.component';
 
 export interface CorregirPreguntaData {
+  tipo: TipoCorreccion;
   numeroPregunta: number;
   opcionActual: Opcion;
-  /** Ya se dio el punto a todos por esta pregunta: repetirlo lo sumaría otra vez. */
-  yaInvalidada: boolean;
 }
 
 /** Cierra con un `CambioClave`, o sin valor si se cancela. */
@@ -24,54 +22,44 @@ export interface CorregirPreguntaData {
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
-    MatRadioModule,
     OpcionesPreguntaComponent,
   ],
   template: `
-    <h2 mat-dialog-title>Corregir pregunta {{ data.numeroPregunta }}</h2>
-    <mat-dialog-content class="o369-stack">
-      <mat-radio-group [value]="tipo()" (change)="tipo.set($event.value)" class="tipos">
-        <mat-radio-button [value]="Tipo.ErrorRegistro">La clave estaba mal registrada</mat-radio-button>
-        <mat-radio-button [value]="Tipo.PreguntaMalPlanteada" [disabled]="data.yaInvalidada">
-          La pregunta estaba mal planteada
-        </mat-radio-button>
-      </mat-radio-group>
-      @if (data.yaInvalidada) {
-        <p class="o369-subtitle">Ya se dio el punto a todos por esta pregunta.</p>
-      }
-      @if (tipo() === Tipo.ErrorRegistro) {
-        <p class="o369-subtitle">Elige la respuesta correcta. Se recalculan las fichas ya confirmadas.</p>
+    <h2 mat-dialog-title>
+      {{ esCasoA ? 'Corregir opción' : 'Dar el punto a todos' }}: pregunta {{ data.numeroPregunta }}
+    </h2>
+    <mat-dialog-content>
+      <div class="o369-stack">
+      @if (esCasoA) {
+        <p class="o369-subtitle">La clave estaba mal registrada. Se recalculan las fichas ya confirmadas, en todas las sedes.</p>
         <app-opciones-pregunta [numero]="data.numeroPregunta" [(valor)]="opcion" />
       } @else {
         <p class="o369-subtitle">
-          Se suma 1 punto a todas las fichas ya confirmadas, sin cambiar la clave. No se puede deshacer.
+          La pregunta estaba mal planteada. Se suma 1 punto a las fichas ya confirmadas, en todas las sedes, sin cambiar la clave. No se puede deshacer.
         </p>
       }
       <mat-form-field appearance="outline">
         <mat-label>Motivo (opcional)</mat-label>
         <input matInput [value]="motivo()" (input)="motivo.set($any($event.target).value)" />
       </mat-form-field>
+      </div>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Cancelar</button>
       <button mat-flat-button [disabled]="!cambio()" [mat-dialog-close]="cambio()">Aplicar</button>
     </mat-dialog-actions>
   `,
-  styles: `
-    .tipos { display: flex; flex-direction: column; }
-  `,
 })
 export class CorregirPreguntaDialogComponent {
   readonly data = inject<CorregirPreguntaData>(MAT_DIALOG_DATA);
-  readonly Tipo = TipoCorreccion;
-  readonly tipo = signal(TipoCorreccion.ErrorRegistro);
+  readonly esCasoA = this.data.tipo === TipoCorreccion.ErrorRegistro;
   readonly opcion = signal<Opcion | null>(this.data.opcionActual);
   readonly motivo = signal('');
 
   /** null mientras no haya un cambio que aplicar. */
   readonly cambio = computed<CambioClave | null>(() => {
     const comun = { numeroPregunta: this.data.numeroPregunta, motivo: this.motivo() };
-    if (this.tipo() === TipoCorreccion.PreguntaMalPlanteada) {
+    if (!this.esCasoA) {
       return { tipo: TipoCorreccion.PreguntaMalPlanteada, ...comun };
     }
     const opcionNueva = this.opcion();

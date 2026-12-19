@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { environment } from '../environments/environment';
 import { authGuard, invitadoGuard } from './iam/presentation/guards/auth.guard';
 import { adminGuard } from './iam/presentation/guards/admin.guard';
 
@@ -65,6 +66,7 @@ export const routes: Routes = [
       },
       {
         path: 'lotes/subir',
+        canMatch: [() => environment.subidaDeFotos],
         loadComponent: () =>
           import('./imagenes/presentation/views/upload-lote-view/upload-lote-view.component').then(
             (m) => m.UploadLoteViewComponent,
@@ -92,6 +94,14 @@ export const routes: Routes = [
           import(
             './iam/presentation/views/invitar-usuario-view/invitar-usuario-view.component'
           ).then((m) => m.InvitarUsuarioViewComponent),
+      },
+      {
+        path: 'observacion',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./registro/presentation/views/observacion-view/observacion-view.component').then(
+            (m) => m.ObservacionViewComponent,
+          ),
       },
       {
         path: 'auditoria',

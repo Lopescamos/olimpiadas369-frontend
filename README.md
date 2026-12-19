@@ -50,5 +50,8 @@ Las vistas nunca llaman a `infrastructure`: `npm test` falla si alguna lo hace.
 
 ## Estado del proyecto
 
+Las pantallas siguen [`docs/user-flows-web.md`](docs/user-flows-web.md). Cuáles están hechas y cuáles
+esperan al backend se ve en [`state/flujos-web.md`](state/flujos-web.md).
+
 En [`state/`](state/) está el estado de cada contexto y, en
 [`state/pendientes.md`](state/pendientes.md), lo que falta en el backend.

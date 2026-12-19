@@ -2,6 +2,11 @@ export const environment = {
   production: false,
   // Debe coincidir con SERVER_PORT en el .env del backend.
   apiBaseUrl: 'http://localhost:8081',
+  /**
+   * La captura es de la app móvil. Mientras no exista, la web permite subir fotos en desarrollo
+   * para poder probar la revisión. En producción queda oculta.
+   */
+  subidaDeFotos: true,
   endpoints: {
     authentication: '/api/v1/auth',
     usuarios: '/api/v1/usuarios',

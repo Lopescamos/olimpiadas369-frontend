@@ -15,6 +15,6 @@ export class NotificationService {
   }
 
   info(message: string): void {
-    this.snack.open(message, 'Cerrar', { duration: 3000 });
+    this.snack.open(message, 'Cerrar', { duration: 6000 });
   }
 }
