@@ -8,9 +8,9 @@ import { FormsModule } from '@angular/forms';
 import { ExportacionApi } from '../../../infrastructure/exportacion-api/exportacion-api';
 import { BloquesApi } from '../../../../registro/infrastructure/bloques-api/bloques-api';
 import { Bloque } from '../../../../registro/domain/model/bloque.entity';
-import { CurrentSedeService } from '../../../../shared/presentation/services/current-sede.service';
+import { CurrentSedeStore } from '../../../../shared/application/current-sede.store';
 import { CurrentUserService } from '../../../../iam/presentation/current-user.service';
-import { NotificationService } from '../../../../shared/presentation/services/notification.service';
+import { NotificationService } from '../../../../shared/application/notification.service';
 import { CURSO_LABEL } from '../../../../registro/domain/model/curso.enum';
 import { NIVEL_LABEL } from '../../../../registro/domain/model/nivel.enum';
 
@@ -74,7 +74,7 @@ export class ExportacionViewComponent {
   private readonly api = inject(ExportacionApi);
   private readonly bloquesApi = inject(BloquesApi);
   private readonly notifier = inject(NotificationService);
-  readonly currentSede = inject(CurrentSedeService);
+  readonly currentSede = inject(CurrentSedeStore);
   readonly currentUser = inject(CurrentUserService);
 
   readonly bloques = signal<Bloque[]>([]);

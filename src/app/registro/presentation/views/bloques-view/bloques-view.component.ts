@@ -12,9 +12,9 @@ import { MatChipsModule } from '@angular/material/chips';
 import { BloquesApi } from '../../../infrastructure/bloques-api/bloques-api';
 import { Bloque } from '../../../domain/model/bloque.entity';
 import { ClaveRespuestasApi } from '../../../infrastructure/clave-respuestas-api/clave-respuestas-api';
-import { CurrentSedeService } from '../../../../shared/presentation/services/current-sede.service';
+import { CurrentSedeStore } from '../../../../shared/application/current-sede.store';
 import { CurrentUserService } from '../../../../iam/presentation/current-user.service';
-import { NotificationService } from '../../../../shared/presentation/services/notification.service';
+import { NotificationService } from '../../../../shared/application/notification.service';
 import { Curso, CURSO_LABEL } from '../../../domain/model/curso.enum';
 import { Nivel, NIVEL_LABEL } from '../../../domain/model/nivel.enum';
 import { GRADOS_POR_NIVEL } from '../../../domain/model/grado.enum';
@@ -162,7 +162,7 @@ export class BloquesViewComponent {
   private readonly api = inject(BloquesApi);
   private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(NotificationService);
-  readonly currentSedeSvc = inject(CurrentSedeService);
+  readonly currentSedeSvc = inject(CurrentSedeStore);
   readonly currentUser = inject(CurrentUserService);
 
   readonly bloques = signal<Bloque[]>([]);

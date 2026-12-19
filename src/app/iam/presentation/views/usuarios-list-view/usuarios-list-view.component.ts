@@ -10,7 +10,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 import { UsuariosApi } from '../../../infrastructure/usuarios-api/usuarios-api';
 import { Usuario } from '../../../domain/model/usuario.entity';
-import { NotificationService } from '../../../../shared/presentation/services/notification.service';
+import { NotificationService } from '../../../../shared/application/notification.service';
 import { ConfirmDialogComponent } from '../../../../shared/presentation/components/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
 

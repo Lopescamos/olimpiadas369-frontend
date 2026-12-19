@@ -15,7 +15,7 @@ import { ColegiosApi } from '../../../infrastructure/colegios-api/colegios-api';
 import { Registro, RespuestaAlumno } from '../../../domain/model/registro.entity';
 import { EstadoRegistro } from '../../../domain/model/estado-registro.enum';
 import { Opcion, OPCIONES } from '../../../domain/model/opcion.enum';
-import { NotificationService } from '../../../../shared/presentation/services/notification.service';
+import { NotificationService } from '../../../../shared/application/notification.service';
 import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
 import { debounceTime, Subject } from 'rxjs';
 

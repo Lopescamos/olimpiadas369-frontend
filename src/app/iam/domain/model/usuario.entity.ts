@@ -1,4 +1,4 @@
-import { BaseEntity } from '../../../shared/infrastructure/base-entity';
+import { BaseEntity } from '../../../shared/domain/model/base-entity';
 import { EstadoUsuario } from './estado-usuario.enum';
 import { Rol } from './rol.enum';
 

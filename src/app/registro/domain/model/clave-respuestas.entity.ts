@@ -1,4 +1,4 @@
-import { BaseEntity } from '../../../shared/infrastructure/base-entity';
+import { BaseEntity } from '../../../shared/domain/model/base-entity';
 import { Curso } from './curso.enum';
 import { Nivel } from './nivel.enum';
 import { Opcion } from './opcion.enum';
