@@ -5,7 +5,9 @@
       <p class="o369-subtitle">{{ bloque() }}</p>
     </div>
     <span class="o369-spacer"></span>
-    <a mat-button routerLink="/app/lotes/subir" [queryParams]="{ bloqueId: bloqueId() }">Subir fotos</a>
+    @if (subidaDeFotos) {
+      <a mat-button routerLink="/app/lotes/subir" [queryParams]="{ bloqueId: bloqueId() }">Subir fotos</a>
+    }
   </div>
 
   @if (store.pendientes().length > 0) {
@@ -41,7 +43,10 @@
     <div class="split">
       <section class="o369-card foto">
         @if (ficha.fotoUrl && ficha.fotoUrl !== fotoFallida()) {
-          <img [src]="ficha.fotoUrl" [alt]="'Foto de la ficha ' + r.id" (error)="fotoFallida.set(ficha.fotoUrl)" />
+          <img [src]="ficha.fotoUrl" [alt]="'Foto de la ficha ' + r.id" (load)="fotoCargada.set(ficha.fotoUrl)" (error)="fotoFallida.set(ficha.fotoUrl)" />
+          @if (ficha.fotoUrl !== fotoCargada()) {
+            <p class="o369-muted">Cargando foto…</p>
+          }
         } @else {
           <div class="sin-foto o369-muted">No se pudo cargar la foto</div>
         }
@@ -103,8 +108,8 @@
             <td mat-cell *matCellDef="let c">{{ c.alumno ?? 'Sin nombre' }}</td>
           </ng-container>
           <ng-container matColumnDef="colegio">
-            <th mat-header-cell *matHeaderCellDef>Colegio</th>
-            <td mat-cell *matCellDef="let c">{{ c.colegio ?? '—' }}</td>
+            <th mat-header-cell *matHeaderCellDef class="o369-solo-ancho">Colegio</th>
+            <td mat-cell *matCellDef="let c" class="o369-solo-ancho">{{ c.colegio ?? '—' }}</td>
           </ng-container>
           <ng-container matColumnDef="puntaje">
             <th mat-header-cell *matHeaderCellDef>Puntaje</th>

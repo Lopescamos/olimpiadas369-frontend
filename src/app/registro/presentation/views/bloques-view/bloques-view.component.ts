@@ -1,24 +1,30 @@
 import { Component, inject } from '@angular/core';
+import { environment } from '../../../../../environments/environment';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { SesionStore } from '../../../../iam/application/sesion.store';
-import { ConfirmDialogComponent } from '../../../../shared/presentation/components/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
 import { BloquesStore } from '../../../application/bloques.store';
 import { SedesStore } from '../../../application/sedes.store';
-import { Bloque } from '../../../domain/model/bloque.entity';
+import { ESTADO_BLOQUE_LABEL } from '../../../domain/model/bloque.entity';
 import { CURSO_LABEL } from '../../../domain/model/curso.enum';
-import { etiquetaExamen, etiquetaGrado } from '../../../domain/model/examen';
+import { etiquetaGrado } from '../../../domain/model/examen';
+import { CompletarBloqueButtonComponent } from '../../components/completar-bloque-button.component';
 import { CrearBloqueDialogComponent } from '../../components/crear-bloque-dialog.component';
-
-const ESTADOS = { LIBRE: 'Libre', TOMADO: 'En curso', COMPLETADO: 'Completado' };
 
 @Component({
   selector: 'app-bloques-view',
-  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, EmptyStateComponent],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule,
+    CompletarBloqueButtonComponent,
+    EmptyStateComponent,
+  ],
   template: `
     <div class="o369-page o369-stack">
       <div class="o369-row">
@@ -55,10 +61,10 @@ const ESTADOS = { LIBRE: 'Libre', TOMADO: 'En curso', COMPLETADO: 'Completado' }
               <div class="acciones">
                 <a mat-button [routerLink]="['/app/bloques', b.id, 'revision']">Revisar fichas</a>
                 <a mat-button [routerLink]="['/app/bloques', b.id, 'ranking']">Ranking</a>
-                @if (!b.completado) {
+                @if (subidaDeFotos && !b.completado) {
                   <a mat-button routerLink="/app/lotes/subir" [queryParams]="{ bloqueId: b.id }">Subir fotos</a>
-                  <button mat-button (click)="completar(b)">Completar</button>
                 }
+                <app-completar-bloque-button [bloque]="b" />
               </div>
             </article>
           }
@@ -85,7 +91,8 @@ export class BloquesViewComponent {
   readonly sedes = inject(SedesStore);
   readonly sesion = inject(SesionStore);
   readonly CURSO_LABEL = CURSO_LABEL;
-  readonly ESTADOS = ESTADOS;
+  readonly ESTADOS = ESTADO_BLOQUE_LABEL;
+  readonly subidaDeFotos = environment.subidaDeFotos;
   readonly grado = etiquetaGrado;
 
   constructor() {
@@ -103,22 +110,6 @@ export class BloquesViewComponent {
       .afterClosed()
       .subscribe((bloque) => {
         if (bloque) this.store.crear(bloque);
-      });
-  }
-
-  /** El backend no comprueba que falten fichas por confirmar: se advierte antes. */
-  completar(b: Bloque): void {
-    this.dialog
-      .open(ConfirmDialogComponent, {
-        data: {
-          title: 'Completar bloque',
-          message: `${etiquetaExamen(b)}. Hazlo solo si todas sus fichas están confirmadas: el sistema todavía no lo comprueba y no se puede deshacer.`,
-          confirmLabel: 'Completar',
-        },
-      })
-      .afterClosed()
-      .subscribe((ok) => {
-        if (ok) this.store.completar(b);
       });
   }
 }

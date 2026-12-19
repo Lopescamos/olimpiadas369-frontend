@@ -7,6 +7,7 @@
 | Sedes, bloques e inicio | `feature/sedes-bloques` | Implementado |
 | Claves de respuestas | `feature/claves` | Implementado |
 | Revisión de fichas | `feature/revision` | Parcial: lo demás depende del backend |
+| Avance de otras sedes | `feature/flujos-web` | Implementado, solo ADMIN |
 | Ranking | `feature/ranking-exportacion` | Implementado, sin desempate por hora |
 
 ## Sedes y bloques
@@ -19,7 +20,6 @@ y las vistas de inicio, sedes y bloques. Tests: `BloquesStore` (4).
 | Antes | Contrato real |
 |---|---|
 | Grados `PRIMARIA_3`, `INICIAL_5` | `TERCERO`, `CINCO`, siempre junto con el nivel |
-| Faltaba el curso `CIENCIA` | Agregado |
 | La sede se creaba sin fecha | `fechaEvento` es obligatoria |
 | `activa` en la sede | No existe: llega `estado` (`PROGRAMADA`, `EN_CURSO`, `CERRADA`) |
 | Avance, clave cargada y quién bloqueó el bloque | No llegan: se quitaron de las tarjetas |
@@ -90,3 +90,13 @@ otro equipo **no aparecen**. Se elimina cuando exista `GET /registros?bloqueId=&
 comparten puesto.
 
 **Depende del backend:** [ ] La hora de finalización, para desempatar (RF-42).
+
+## Avance de otras sedes
+
+`AvanceStore` y `ContarConfirmadasUseCase` cuentan las fichas confirmadas de cada bloque, también en el
+inicio. Como la API no ofrece conteos, se pide la lista de cada bloque, hasta cuatro a la vez. Tests:
+`AvanceStore` (3).
+
+**Depende del backend:**
+
+- [ ] Conteos de fichas por bloque, totales y confirmadas.

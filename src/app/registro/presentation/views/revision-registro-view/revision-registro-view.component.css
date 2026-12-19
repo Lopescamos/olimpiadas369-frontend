@@ -3,6 +3,7 @@
 .ficha-num.actual { border-color: var(--o369-primary); color: var(--o369-primary); font-weight: 600; }
 
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.foto { min-height: 240px; }
 .foto img { display: block; width: 100%; height: auto; border-radius: var(--o369-radius-sm); }
 .sin-foto { display: grid; place-items: center; min-height: 240px; background: var(--o369-surface-alt); border-radius: var(--o369-radius-sm); }
 

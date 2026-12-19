@@ -2,16 +2,19 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { finalize, Observable } from 'rxjs';
 import { mensajeDeError } from '../../shared/application/mensaje-error';
 import { NotificationService } from '../../shared/application/notification.service';
+import { ApiError } from '../../shared/domain/model/api-error';
 import { normalizar } from '../../shared/domain/normalizar';
 import { Rol } from '../domain/model/rol.enum';
 import { Usuario } from '../domain/model/usuario.entity';
 import { UsuariosApi } from '../infrastructure/usuarios-api/usuarios-api';
 import { Invitacion, InvitarUsuarioUseCase } from './services/invitar-usuario.use-case';
+import { ReincorporarUsuarioUseCase } from './services/reincorporar-usuario.use-case';
 
 @Injectable({ providedIn: 'root' })
 export class UsuariosStore {
   private readonly api = inject(UsuariosApi);
   private readonly invitarUsuario = inject(InvitarUsuarioUseCase);
+  private readonly reincorporarUsuario = inject(ReincorporarUsuarioUseCase);
   private readonly notifier = inject(NotificationService);
 
   private readonly usuariosSignal = signal<Usuario[]>([]);
@@ -42,8 +45,8 @@ export class UsuariosStore {
       });
   }
 
-  /** `alCrear` corre solo si la cuenta se creó. */
-  invitar(invitacion: Invitacion, alCrear: () => void): void {
+  /** Si el correo ya tiene cuenta, no es un error: se avisa con `alExistir` para ofrecer reactivarla. */
+  invitar(invitacion: Invitacion, alCrear: () => void, alExistir: (usuario: Usuario) => void): void {
     this.guardandoSignal.set(true);
     this.invitarUsuario
       .execute(invitacion)
@@ -59,14 +62,44 @@ export class UsuariosStore {
           }
           alCrear();
         },
-        error: (e) =>
-          this.notifier.error(
-            mensajeDeError(e, 'No se pudo enviar la invitación.', {
-              USUARIO_CONFLICT:
-                'Ese correo ya tiene una cuenta. Búscala en Usuarios para reactivarla o asignarle la sede.',
-            }),
-          ),
+        error: (e) => {
+          if (e instanceof ApiError && e.code === 'USUARIO_CONFLICT') {
+            this.buscarPorCorreo(invitacion.correo, alExistir);
+          } else {
+            this.notifier.error(mensajeDeError(e, 'No se pudo enviar la invitación.'));
+          }
+        },
       });
+  }
+
+  avisarCuentaActiva(usuario: Usuario): void {
+    this.notifier.info(`${usuario.nombreCompleto} ya tiene una cuenta activa con ese correo.`);
+  }
+
+  reincorporar(usuario: Usuario, sedeId: number | null, alTerminar: () => void): void {
+    this.guardandoSignal.set(true);
+    this.reincorporarUsuario
+      .execute(usuario, sedeId)
+      .pipe(finalize(() => this.guardandoSignal.set(false)))
+      .subscribe({
+        next: () => {
+          this.notifier.success(`${usuario.nombreCompleto} ya puede entrar con su cuenta de siempre.`);
+          alTerminar();
+        },
+        error: (e) => this.notifier.error(mensajeDeError(e, 'No se pudo reactivar la cuenta.')),
+      });
+  }
+
+  private buscarPorCorreo(correo: string, alEncontrar: (usuario: Usuario) => void): void {
+    const aviso = 'Ese correo ya tiene una cuenta. Búscala en Usuarios.';
+    this.api.getAll().subscribe({
+      next: (usuarios) => {
+        const usuario = usuarios.find((u) => u.correo === correo.trim().toLowerCase());
+        if (usuario) alEncontrar(usuario);
+        else this.notifier.error(aviso);
+      },
+      error: () => this.notifier.error(aviso),
+    });
   }
 
   actualizar(usuario: Usuario, cambios: { nombreCompleto: string; rol: Rol }): void {
