@@ -1,59 +1,72 @@
-# Olimpiadas369Frontend
+# Olimpiadas 369 — Frontend Web (Angular)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.12.
+Frontend web (responsive, laptop + celular) para la revisión y gestión del flujo de digitalización por foto de las fichas de Olimpiadas 369. Consume el backend Spring Boot monolítico modular.
 
-## Development server
+## Stack
 
-To start a local development server, run:
+- Angular 21 (standalone components, sin NgModules)
+- Angular Material + CDK
+- ngx-translate (i18n — fallback `es`)
+- RxJS
+- JWT en localStorage, inyectado por HTTP interceptor
 
-```bash
-ng serve
+## Arquitectura por capas (DDD por bounded context)
+
+Espejo del backend — un módulo por bounded context, cada uno con las cuatro capas de DDD adaptadas a frontend:
+
+```
+src/app/
+├── shared/                  # base classes, layout, servicios transversales
+├── iam/                     # auth, usuarios, roles, invitaciones
+├── registro/                # sedes, bloques, lotes, registros, claves
+├── imagenes/                # subida de lotes, signed URLs
+├── vision/                  # reprocesar ficha, estados de visión
+├── exportacion/             # exportar Excel por bloque / sede
+└── audit/                   # log de auditoría (solo admin)
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Cada bounded context sigue el patrón:
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```
+<bc>/
+├── domain/model/            # entidades (clases) y enums
+├── infrastructure/<x>-api/  # endpoint + assembler + response + api
+└── presentation/
+    ├── views/               # pantallas lazy-loaded
+    ├── components/          # piezas reusables del contexto
+    └── guards/              # (solo iam)
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Configuración
+
+`src/environments/environment.ts` — paths de endpoints. Si tu backend usa otros, se cambian ahí solo.
+
+Convención asumida (REST estándar):
+
+| Recurso            | Path base                       |
+|--------------------|---------------------------------|
+| Auth               | `/api/v1/authentication`        |
+| Usuarios           | `/api/v1/usuarios`              |
+| Sedes              | `/api/v1/sedes`                 |
+| Bloques            | `/api/v1/bloques`               |
+| Lotes              | `/api/v1/lotes`                 |
+| Registros          | `/api/v1/registros`             |
+| Clave respuestas   | `/api/v1/claves-respuestas`     |
+| Imágenes           | `/api/v1/imagenes`              |
+| Visión             | `/api/v1/vision`                |
+| Exportación        | `/api/v1/exportacion`           |
+| Auditoría          | `/api/v1/auditoria`             |
+
+## Scripts
 
 ```bash
-ng generate --help
+npm install
+npm start           # ng serve
+npm run build       # ng build (producción)
 ```
 
-## Building
+## Lo que falta (siguiente iteración)
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Figma (una vez validados los flujos). Ver `docs/design-tokens.md` cuando se cree.
+- Tests unitarios de services y vistas (`npm test`).
+- Pipeline CI/CD → Firebase Hosting.
