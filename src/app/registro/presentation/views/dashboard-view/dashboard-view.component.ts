@@ -8,7 +8,7 @@ import { BloquesApi } from '../../../infrastructure/bloques-api/bloques-api';
 import { Sede } from '../../../domain/model/sede.entity';
 import { Bloque } from '../../../domain/model/bloque.entity';
 import { CurrentSedeStore } from '../../../../shared/application/current-sede.store';
-import { CurrentUserService } from '../../../../iam/presentation/current-user.service';
+import { SesionStore } from '../../../../iam/application/sesion.store';
 import { CURSO_LABEL } from '../../../domain/model/curso.enum';
 import { NIVEL_LABEL } from '../../../domain/model/nivel.enum';
 
@@ -18,7 +18,7 @@ import { NIVEL_LABEL } from '../../../domain/model/nivel.enum';
   imports: [RouterLink, MatCardModule, MatIconModule, MatButtonModule],
   template: `
     <div class="o369-page o369-stack">
-      <h1 class="o369-title">Hola, {{ currentUser.displayName() }}</h1>
+      <h1 class="o369-title">Hola, {{ sesion.nombreVisible() }}</h1>
       <p class="o369-subtitle">
         @if (currentSede()) {
           Sede activa: <strong>{{ currentSede()!.nombre }}</strong>
@@ -85,7 +85,7 @@ export class DashboardViewComponent {
   private readonly sedesApi = inject(SedesApi);
   private readonly bloquesApi = inject(BloquesApi);
   readonly currentSede = signal<Sede | null>(null);
-  readonly currentUser = inject(CurrentUserService);
+  readonly sesion = inject(SesionStore);
   private readonly currentSedeSvc = inject(CurrentSedeStore);
 
   readonly misBloques = signal<Bloque[]>([]);

@@ -1,18 +1,14 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { AuthenticationApi } from '../../../infrastructure/authentication-api/authentication-api';
-import { CurrentUserService } from '../../current-user.service';
-import { NotificationService } from '../../../../shared/application/notification.service';
+import { SesionStore } from '../../../application/sesion.store';
 
 @Component({
   selector: 'app-login-view',
-  standalone: true,
   imports: [
     ReactiveFormsModule,
     MatCardModule,
@@ -38,16 +34,16 @@ import { NotificationService } from '../../../../shared/application/notification
           </mat-form-field>
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Contraseña</mat-label>
-            <input matInput type="password" formControlName="clave" autocomplete="current-password" />
+            <input matInput type="password" formControlName="password" autocomplete="current-password" />
           </mat-form-field>
           <button
             mat-flat-button
             color="primary"
             type="submit"
-            [disabled]="form.invalid || loading()"
+            [disabled]="form.invalid || sesion.iniciando()"
             class="full-width"
           >
-            @if (loading()) { <mat-spinner diameter="20" /> } @else { Entrar }
+            @if (sesion.iniciando()) { <mat-spinner diameter="20" /> } @else { Entrar }
           </button>
         </form>
       </mat-card>
@@ -65,30 +61,16 @@ import { NotificationService } from '../../../../shared/application/notification
 })
 export class LoginViewComponent {
   private readonly fb = inject(FormBuilder);
-  private readonly auth = inject(AuthenticationApi);
-  private readonly currentUser = inject(CurrentUserService);
-  private readonly router = inject(Router);
-  private readonly notifier = inject(NotificationService);
+  readonly sesion = inject(SesionStore);
 
   readonly form = this.fb.nonNullable.group({
     correo: ['', [Validators.required, Validators.email]],
-    clave: ['', Validators.required],
+    password: ['', Validators.required],
   });
 
-  readonly loading = signal(false);
-
   submit(): void {
-    if (this.form.invalid) return;
-    this.loading.set(true);
-    this.auth.signIn(this.form.getRawValue()).subscribe({
-      next: () => {
-        this.currentUser.refresh();
-        this.router.navigateByUrl('/app/dashboard');
-      },
-      error: () => {
-        this.notifier.error('Credenciales inválidas. Verifica correo y contraseña.');
-        this.loading.set(false);
-      },
-    });
+    if (this.form.invalid || this.sesion.iniciando()) return;
+    const { correo, password } = this.form.getRawValue();
+    this.sesion.iniciar(correo, password);
   }
 }

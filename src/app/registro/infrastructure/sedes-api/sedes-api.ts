@@ -1,20 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { BaseApi } from '../../../shared/infrastructure/base-api';
-import { CreateSedeRequest, UpdateSedeRequest } from './sede-response';
-import { SedesApiEndpoint } from './sedes-api-endpoint';
+import { environment } from '../../../../environments/environment';
+import { BaseApiEndpoint } from '../../../shared/infrastructure/base-api-endpoint';
+import { Sede } from '../../domain/model/sede.entity';
+import { SedeAssembler } from './sede-assembler';
+import { SedeResource } from './sede-response';
 
 @Injectable({ providedIn: 'root' })
-export class SedesApi extends BaseApi {
-  private readonly endpoint: SedesApiEndpoint;
+export class SedesApi extends BaseApiEndpoint<Sede, SedeResource, SedeResource[], SedeAssembler> {
   constructor() {
-    super();
-    this.endpoint = new SedesApiEndpoint(inject(HttpClient));
+    super(
+      inject(HttpClient),
+      `${environment.apiBaseUrl}${environment.endpoints.sedes}`,
+      new SedeAssembler(),
+    );
   }
-
-  listAll() { return this.endpoint.getAll(); }
-  getById(id: number) { return this.endpoint.getById(id); }
-  create(payload: CreateSedeRequest) { return this.endpoint.create<CreateSedeRequest>(payload); }
-  update(id: number, payload: UpdateSedeRequest) { return this.endpoint.update<UpdateSedeRequest>(id, payload); }
-  delete(id: number) { return this.endpoint.delete(id); }
 }

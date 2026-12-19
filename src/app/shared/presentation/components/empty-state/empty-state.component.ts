@@ -12,6 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
       @if (message) {
         <div class="message">{{ message }}</div>
       }
+      <ng-content />
     </div>
   `,
   styles: [

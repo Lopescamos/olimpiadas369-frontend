@@ -6,17 +6,17 @@ import { UsuarioResource } from './usuario-response';
 
 export class UsuarioAssembler implements BaseAssembler<Usuario, UsuarioResource, UsuarioResource[]> {
   toEntityFromResource(r: UsuarioResource): Usuario {
-    return new Usuario({
-      id: r.id,
-      nombre: r.nombre,
-      correo: r.correo,
-      rol: (r.rol as Rol) ?? Rol.Tutor,
-      estado: (r.estado as EstadoUsuario) ?? EstadoUsuario.Activo,
-      sedeIds: r.sedeIds ?? [],
-    });
+    return new Usuario(
+      r.id,
+      r.nombreCompleto,
+      r.correo,
+      r.rol as Rol,
+      r.estado as EstadoUsuario,
+      r.desactivadoEn ? new Date(r.desactivadoEn) : null,
+    );
   }
 
   toEntitiesFromResponse(response: UsuarioResource[]): Usuario[] {
-    return (response ?? []).map((r) => this.toEntityFromResource(r));
+    return response.map((r) => this.toEntityFromResource(r));
   }
 }

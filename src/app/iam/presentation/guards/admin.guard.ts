@@ -1,14 +1,12 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { CurrentUserService } from '../current-user.service';
 import { NotificationService } from '../../../shared/application/notification.service';
+import { SesionStore } from '../../application/sesion.store';
 
 export const adminGuard: CanActivateFn = () => {
-  const currentUser = inject(CurrentUserService);
   const router = inject(Router);
   const notifier = inject(NotificationService);
-  if (currentUser.isAdmin()) return true;
+  if (inject(SesionStore).esAdmin()) return true;
   notifier.error('Esta sección es solo para administradores.');
-  router.navigateByUrl('/app/dashboard');
-  return false;
+  return router.parseUrl('/app/dashboard');
 };

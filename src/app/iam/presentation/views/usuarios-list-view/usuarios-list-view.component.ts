@@ -1,59 +1,68 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { MatTableModule } from '@angular/material/table';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { FormsModule } from '@angular/forms';
-import { UsuariosApi } from '../../../infrastructure/usuarios-api/usuarios-api';
-import { Usuario } from '../../../domain/model/usuario.entity';
-import { NotificationService } from '../../../../shared/application/notification.service';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
 import { ConfirmDialogComponent } from '../../../../shared/presentation/components/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
+import { SesionStore } from '../../../application/sesion.store';
+import { UsuariosStore } from '../../../application/usuarios.store';
+import { ROL_LABEL } from '../../../domain/model/rol.enum';
+import { Usuario } from '../../../domain/model/usuario.entity';
+import {
+  AsignarSedeDialogComponent,
+  EditarUsuarioDialogComponent,
+} from '../../components/usuario-dialogs.component';
 
 @Component({
   selector: 'app-usuarios-list-view',
-  standalone: true,
   imports: [
     RouterLink,
-    FormsModule,
-    MatTableModule,
     MatButtonModule,
-    MatIconModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
-    MatChipsModule,
-    MatDialogModule,
+    MatMenuModule,
+    MatProgressBarModule,
+    MatTableModule,
     EmptyStateComponent,
   ],
   template: `
     <div class="o369-page o369-stack">
       <div class="o369-row">
         <h1 class="o369-title">Usuarios</h1>
-        <span style="flex:1"></span>
-        <button mat-flat-button color="primary" routerLink="/app/usuarios/invitar">
+        <span class="o369-spacer"></span>
+        <a mat-flat-button routerLink="/app/usuarios/invitar">
           <mat-icon>person_add</mat-icon>
           Invitar usuario
-        </button>
+        </a>
       </div>
 
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Buscar por nombre</mat-label>
-        <input matInput [(ngModel)]="query" (ngModelChange)="onSearch($event)" />
+        <input matInput [value]="store.busqueda()" (input)="store.busqueda.set($any($event.target).value)" />
         <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>
 
-      @if (usuarios().length === 0) {
-        <app-empty-state icon="group" title="Sin usuarios" message="Invita a los tutores desde el botón superior." />
-      } @else {
-        <div class="o369-card">
-          <table mat-table [dataSource]="usuariosFiltrados()" class="full-width">
+      @if (store.cargando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+
+      @if (store.error(); as error) {
+        <app-empty-state icon="cloud_off" title="No se pudo cargar" [message]="error">
+          <button mat-button (click)="store.cargar()">Reintentar</button>
+        </app-empty-state>
+      } @else if (store.filtrados().length > 0) {
+        <div class="o369-card o369-tabla">
+          <table mat-table [dataSource]="store.filtrados()" class="full-width">
             <ng-container matColumnDef="nombre">
               <th mat-header-cell *matHeaderCellDef>Nombre</th>
-              <td mat-cell *matCellDef="let u">{{ u.nombre }}</td>
+              <td mat-cell *matCellDef="let u">{{ u.nombreCompleto }}</td>
             </ng-container>
             <ng-container matColumnDef="correo">
               <th mat-header-cell *matHeaderCellDef>Correo</th>
@@ -61,65 +70,82 @@ import { EmptyStateComponent } from '../../../../shared/presentation/components/
             </ng-container>
             <ng-container matColumnDef="rol">
               <th mat-header-cell *matHeaderCellDef>Rol</th>
-              <td mat-cell *matCellDef="let u">{{ u.rol }}</td>
+              <td mat-cell *matCellDef="let u">{{ rol(u) }}</td>
             </ng-container>
             <ng-container matColumnDef="estado">
               <th mat-header-cell *matHeaderCellDef>Estado</th>
               <td mat-cell *matCellDef="let u">
-                <mat-chip [color]="u.estaActivo ? 'primary' : undefined" [disabled]="!u.estaActivo">
-                  {{ u.estado }}
-                </mat-chip>
+                <span class="o369-tag" [class.ok]="u.estaActivo">
+                  {{ u.estaActivo ? 'Activo' : 'Inactivo' }}
+                </span>
               </td>
             </ng-container>
             <ng-container matColumnDef="acciones">
               <th mat-header-cell *matHeaderCellDef></th>
               <td mat-cell *matCellDef="let u">
-                @if (u.estaActivo) {
-                  <button mat-button (click)="desactivar(u)">Desactivar</button>
-                } @else {
-                  <button mat-button color="primary" (click)="activar(u)">Reactivar</button>
-                }
+                <button
+                  mat-icon-button
+                  [matMenuTriggerFor]="menu"
+                  [attr.aria-label]="'Acciones de ' + u.nombreCompleto"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button mat-menu-item (click)="editar(u)">Editar</button>
+                  <button mat-menu-item (click)="asignarSede(u)">Asignar sede</button>
+                  @if (!u.estaActivo) {
+                    <button mat-menu-item (click)="store.reactivar(u)">Reactivar</button>
+                  } @else if (u.id !== sesion.usuarioId()) {
+                    <button mat-menu-item (click)="desactivar(u)">Desactivar</button>
+                  }
+                </mat-menu>
               </td>
             </ng-container>
             <tr mat-header-row *matHeaderRowDef="columns"></tr>
             <tr mat-row *matRowDef="let row; columns: columns"></tr>
           </table>
         </div>
+      } @else if (!store.cargando()) {
+        <app-empty-state
+          icon="group"
+          title="Sin resultados"
+          message="Ningún usuario coincide con la búsqueda."
+        />
       }
     </div>
   `,
 })
 export class UsuariosListViewComponent {
-  private readonly api = inject(UsuariosApi);
   private readonly dialog = inject(MatDialog);
-  private readonly notifier = inject(NotificationService);
-  private readonly router = inject(Router);
-
+  readonly store = inject(UsuariosStore);
+  readonly sesion = inject(SesionStore);
   readonly columns = ['nombre', 'correo', 'rol', 'estado', 'acciones'];
-  readonly usuarios = signal<Usuario[]>([]);
-  readonly usuariosFiltrados = signal<Usuario[]>([]);
-  query = '';
 
   constructor() {
-    this.cargar();
+    this.store.busqueda.set('');
+    this.store.cargar();
   }
 
-  cargar(): void {
-    this.api.listAll().subscribe((lista) => {
-      this.usuarios.set(lista);
-      this.usuariosFiltrados.set(lista);
-    });
+  rol(u: Usuario): string {
+    return ROL_LABEL[u.rol];
   }
 
-  onSearch(q: string): void {
-    const query = q.toLowerCase().trim();
-    if (!query) {
-      this.usuariosFiltrados.set(this.usuarios());
-      return;
-    }
-    this.usuariosFiltrados.set(
-      this.usuarios().filter((u) => u.nombre.toLowerCase().includes(query)),
-    );
+  editar(u: Usuario): void {
+    this.dialog
+      .open(EditarUsuarioDialogComponent, { data: u })
+      .afterClosed()
+      .subscribe((cambios) => {
+        if (cambios) this.store.actualizar(u, cambios);
+      });
+  }
+
+  asignarSede(u: Usuario): void {
+    this.dialog
+      .open(AsignarSedeDialogComponent, { data: u })
+      .afterClosed()
+      .subscribe((sedeId) => {
+        if (sedeId) this.store.asignarSede(u, sedeId);
+      });
   }
 
   desactivar(u: Usuario): void {
@@ -127,25 +153,14 @@ export class UsuariosListViewComponent {
       .open(ConfirmDialogComponent, {
         data: {
           title: 'Desactivar usuario',
-          message: `¿Desactivar a ${u.nombre}? Su cuenta dejará de tener acceso.`,
+          message: `${u.nombreCompleto} no podrá volver a iniciar sesión. Si ya tiene una abierta, dura hasta 60 minutos más. Su historial se conserva.`,
           confirmLabel: 'Desactivar',
           danger: true,
         },
       })
       .afterClosed()
       .subscribe((ok) => {
-        if (!ok) return;
-        this.api.deactivate(u.id).subscribe(() => {
-          this.notifier.success('Usuario desactivado');
-          this.cargar();
-        });
+        if (ok) this.store.desactivar(u);
       });
-  }
-
-  activar(u: Usuario): void {
-    this.api.activate(u.id).subscribe(() => {
-      this.notifier.success('Usuario reactivado');
-      this.cargar();
-    });
   }
 }

@@ -2,25 +2,21 @@ import { BaseResource } from '../../../shared/infrastructure/base-response';
 
 export interface UsuarioResource extends BaseResource {
   id: number;
-  nombre: string;
+  nombreCompleto: string;
   correo: string;
   rol: string;
   estado: string;
-  sedeIds?: number[];
+  /** Solo llega si el usuario está inactivo. */
+  desactivadoEn?: string;
 }
 
-export interface CreateUsuarioRequest {
-  nombre: string;
+export interface InvitarUsuarioRequest {
+  nombreCompleto: string;
   correo: string;
   rol: string;
-  sedeId?: number;
 }
 
-export interface UpdateUsuarioRequest {
-  nombre?: string;
+export interface ActualizarUsuarioRequest {
+  nombreCompleto?: string;
   rol?: string;
-}
-
-export interface AssignUsuarioToSedeRequest {
-  sedeId: number;
 }

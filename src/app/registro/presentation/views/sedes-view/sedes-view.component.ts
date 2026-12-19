@@ -10,7 +10,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SedesApi } from '../../../infrastructure/sedes-api/sedes-api';
 import { Sede } from '../../../domain/model/sede.entity';
 import { CurrentSedeStore } from '../../../../shared/application/current-sede.store';
-import { CurrentUserService } from '../../../../iam/presentation/current-user.service';
+import { SesionStore } from '../../../../iam/application/sesion.store';
 import { NotificationService } from '../../../../shared/application/notification.service';
 import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
 import { Component as NgComponent, Inject } from '@angular/core';
@@ -60,7 +60,7 @@ export class CrearSedeDialog {
       <div class="o369-row">
         <h1 class="o369-title">Sedes</h1>
         <span style="flex:1"></span>
-        @if (currentUser.isAdmin()) {
+        @if (sesion.esAdmin()) {
           <button mat-flat-button color="primary" (click)="nuevaSede()">
             <mat-icon>add</mat-icon> Nueva sede
           </button>
@@ -104,7 +104,7 @@ export class SedesViewComponent {
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly notifier = inject(NotificationService);
-  readonly currentUser = inject(CurrentUserService);
+  readonly sesion = inject(SesionStore);
   readonly currentSedeSvc = inject(CurrentSedeStore);
 
   readonly sedes = signal<Sede[]>([]);
@@ -114,7 +114,7 @@ export class SedesViewComponent {
   }
 
   recargar(): void {
-    this.api.listAll().subscribe((lista) => this.sedes.set(lista));
+    this.api.getAll().subscribe((lista) => this.sedes.set(lista));
   }
 
   seleccionar(s: Sede): void {

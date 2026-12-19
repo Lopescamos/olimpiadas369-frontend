@@ -1,11 +1,12 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './iam/presentation/guards/auth.guard';
+import { authGuard, invitadoGuard } from './iam/presentation/guards/auth.guard';
 import { adminGuard } from './iam/presentation/guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   {
     path: 'login',
+    canActivate: [invitadoGuard],
     loadComponent: () =>
       import('./iam/presentation/views/login-view/login-view.component').then(
         (m) => m.LoginViewComponent,
