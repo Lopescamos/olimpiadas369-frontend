@@ -1,6 +1,13 @@
-/** Ciclo de vida del registro extraído por visión y revisado por humano. */
 export enum EstadoRegistro {
-  Libre = 'LIBRE',
+  Extraido = 'EXTRAIDO',
   EnRevision = 'EN_REVISION',
+  ConObservacion = 'CON_OBSERVACION',
   Confirmado = 'CONFIRMADO',
 }
+
+export const ESTADO_REGISTRO_LABEL: Record<EstadoRegistro, string> = {
+  [EstadoRegistro.Extraido]: 'Sin revisar',
+  [EstadoRegistro.EnRevision]: 'En revisión',
+  [EstadoRegistro.ConObservacion]: 'Con observación',
+  [EstadoRegistro.Confirmado]: 'Confirmada',
+};

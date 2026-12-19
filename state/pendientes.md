@@ -25,6 +25,7 @@
 | 10 | Subir fotos no actualiza `totalFotosRecibidas` ni el `estado` del lote | El avance del lote no es fiable |
 | 11 | `seleccionar` no rechaza un bloque ya tomado ni guarda quién lo tomó | La web no puede mostrar quién trabaja un bloque |
 | 12 | `completar` no comprueba que todas las fichas estén confirmadas | Un bloque puede cerrarse incompleto |
+| 17 | Reemplazar una foto y procesarla crea otra ficha; la anterior queda igual | La web solo lo permite en fichas sin confirmar, para no contar dos veces al alumno |
 
 ## Sesión y errores
 

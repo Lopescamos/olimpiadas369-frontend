@@ -6,7 +6,7 @@
 |---|---|---|
 | Sedes, bloques e inicio | `feature/sedes-bloques` | Implementado |
 | Claves de respuestas | `feature/claves` | Implementado |
-| Revisión de fichas | `feature/revision` | Pendiente |
+| Revisión de fichas | `feature/revision` | Parcial: lo demás depende del backend |
 | Ranking | `feature/ranking-exportacion` | Pendiente |
 
 ## Sedes y bloques
@@ -54,3 +54,30 @@ pregunta, pero el backend no lo impide.
 
 - [ ] El Caso A solo da puntajes correctos sobre fichas ya calificadas, y todavía no hay
   calificación automática.
+
+## Revisión de fichas
+
+**Lo que ya existe:** `RevisionStore`, `AbrirFichaUseCase`, `FichasPorRevisarStore`, `RegistrosApi` y la
+vista con la foto censurada junto a los datos. Se puede tomar, confirmar y reemplazar la foto.
+Tests: `RevisionStore` (5).
+
+**Lo que estaba mal y se corrigió:**
+
+| Antes | Contrato real |
+|---|---|
+| `GET /registros?bloqueId=&soloPendientes=` | No existe. Solo se listan las confirmadas: `/registros/confirmados?bloqueId=` |
+| Estado `LIBRE` | `EXTRAIDO`, `EN_REVISION`, `CON_OBSERVACION`, `CONFIRMADO` |
+| `/registros/{id}/imagen-url` | `/imagenes/{imagenId}/signed-url`, con el `imagenId` de la ficha |
+| Edición, respuestas, autocompletado y liberar | No existen todavía: se quitaron de la pantalla |
+| Confirmar guardaba y confirmaba a la vez, sin esperar | Solo confirma |
+
+**Solución temporal:** como la API no lista las fichas sin confirmar, `FichasPorRevisarStore` guarda en
+el navegador los números de las que se subieron desde él. Las que se suban con la app móvil o desde
+otro equipo **no aparecen**. Se elimina cuando exista `GET /registros?bloqueId=&estado=`.
+
+**Depende del backend** (puntos 1 a 4 y 17 de `pendientes.md`):
+
+- [ ] Listar las fichas por estado.
+- [ ] Ver y corregir las 20 respuestas, los datos del alumno y anular preguntas.
+- [ ] Sugerencias de apellidos y colegios.
+- [ ] Rechazar una ficha que ya está revisando otra persona, y poder soltarla.

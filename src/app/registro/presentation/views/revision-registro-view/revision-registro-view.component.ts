@@ -1,173 +1,75 @@
-import { Component, inject, Input, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
+import { PercentPipe } from '@angular/common';
+import { Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatChipsModule } from '@angular/material/chips';
-import { RegistrosApi } from '../../../infrastructure/registros-api/registros-api';
-import { ApellidosApi } from '../../../infrastructure/apellidos-api/apellidos-api';
-import { ColegiosApi } from '../../../infrastructure/colegios-api/colegios-api';
-import { Registro, RespuestaAlumno } from '../../../domain/model/registro.entity';
-import { EstadoRegistro } from '../../../domain/model/estado-registro.enum';
-import { Opcion, OPCIONES } from '../../../domain/model/opcion.enum';
-import { NotificationService } from '../../../../shared/application/notification.service';
-import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
-import { debounceTime, Subject } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { ConfirmDialogComponent } from '../../../../shared/presentation/components/confirm-dialog/confirm-dialog.component';
+import { BloquesStore } from '../../../application/bloques.store';
+import { RevisionStore } from '../../../application/revision.store';
+import { ESTADO_REGISTRO_LABEL } from '../../../domain/model/estado-registro.enum';
+import { etiquetaExamen } from '../../../domain/model/examen';
+import { Registro } from '../../../domain/model/registro.entity';
 
 @Component({
   selector: 'app-revision-registro-view',
-  standalone: true,
-  imports: [
-    FormsModule,
-    MatCardModule,
-    MatButtonModule,
-    MatIconModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatCheckboxModule,
-    MatAutocompleteModule,
-    MatChipsModule,
-    EmptyStateComponent,
-  ],
+  imports: [PercentPipe, RouterLink, MatButtonModule, MatProgressBarModule, MatTableModule],
   templateUrl: './revision-registro-view.component.html',
-  styleUrls: ['./revision-registro-view.component.css'],
+  styleUrl: './revision-registro-view.component.css',
 })
-export class RevisionRegistroViewComponent implements OnInit {
-  @Input() bloqueId!: string;
+export class RevisionRegistroViewComponent {
+  readonly bloqueId = input.required({ transform: numberAttribute });
+  readonly store = inject(RevisionStore);
+  private readonly bloques = inject(BloquesStore);
+  private readonly dialog = inject(MatDialog);
+  readonly ESTADO = ESTADO_REGISTRO_LABEL;
+  readonly columnas = ['alumno', 'colegio', 'puntaje', 'ver'];
+  /** URL que el navegador no pudo mostrar. */
+  readonly fotoFallida = signal<string | null>(null);
+  readonly bloque = computed(() => {
+    const bloque = this.bloques.bloques().find((b) => b.id === this.bloqueId());
+    return bloque ? etiquetaExamen(bloque) : '';
+  });
 
-  private readonly registrosApi = inject(RegistrosApi);
-  private readonly apellidosApi = inject(ApellidosApi);
-  private readonly colegiosApi = inject(ColegiosApi);
-  private readonly router = inject(Router);
-  private readonly notifier = inject(NotificationService);
-
-  readonly registros = signal<Registro[]>([]);
-  readonly actual = signal<Registro | null>(null);
-  readonly imagenUrl = signal<string | null>(null);
-  readonly opciones = OPCIONES;
-  readonly OPCIONES_LETRAS: Opcion[] = OPCIONES;
-
-  // Edición local
-  nombreEdit = '';
-  apellidosEdit = '';
-  colegioEdit = '';
-  respuestasEdit: RespuestaAlumno[] = [];
-
-  sugerenciasApellidos = signal<string[]>([]);
-  sugerenciasColegios = signal<string[]>([]);
-
-  private readonly apellidosQuery$ = new Subject<string>();
-  private readonly colegiosQuery$ = new Subject<string>();
-
-  ngOnInit(): void {
-    this.cargarRegistros();
-    this.apellidosQuery$.pipe(debounceTime(250)).subscribe((q) => {
-      if (!q) return this.sugerenciasApellidos.set([]);
-      this.apellidosApi.sugerencias(q).subscribe((lista) => this.sugerenciasApellidos.set(lista));
-    });
-    this.colegiosQuery$.pipe(debounceTime(250)).subscribe((q) => {
-      if (!q) return this.sugerenciasColegios.set([]);
-      this.colegiosApi.search(q).subscribe((lista) => this.sugerenciasColegios.set(lista.map((c) => c.nombre)));
+  constructor() {
+    this.bloques.cargar();
+    effect(() => {
+      const bloqueId = this.bloqueId();
+      untracked(() => this.store.iniciar(bloqueId));
     });
   }
 
-  cargarRegistros(): void {
-    this.registrosApi.listByBloque(Number(this.bloqueId), true).subscribe((lista) => {
-      this.registros.set(lista);
-      if (lista.length > 0) this.seleccionar(lista[0]);
-      else this.actual.set(null);
-    });
+  ver(registro: Registro): void {
+    this.store.abrir(registro.id);
+    scrollTo({ top: 0 });
   }
 
-  seleccionar(r: Registro): void {
-    this.registrosApi.tomarEnRevision(r.id).subscribe((tomado) => {
-      this.actual.set(tomado);
-      this.nombreEdit = tomado.nombre;
-      this.apellidosEdit = tomado.apellidos;
-      this.colegioEdit = tomado.colegio;
-      this.respuestasEdit = tomado.respuestas.map((rr) => ({ ...rr }));
-      this.registrosApi.getImagenUrl(tomado.id).subscribe((url) => this.imagenUrl.set(url));
-    });
+  reemplazar(selector: HTMLInputElement): void {
+    const archivo = selector.files?.[0];
+    selector.value = '';
+    if (archivo) this.store.reemplazarFoto(archivo);
   }
 
-  onApellidosInput(value: string): void {
-    this.apellidosEdit = value;
-    this.apellidosQuery$.next(value);
-  }
-
-  onColegioInput(value: string): void {
-    this.colegioEdit = value;
-    this.colegiosQuery$.next(value);
-  }
-
-  marcarOpcion(resp: RespuestaAlumno, opcion: Opcion): void {
-    if (resp.anulada) return;
-    resp.marcada = resp.marcada === opcion ? null : opcion;
-  }
-
-  toggleAnular(resp: RespuestaAlumno): void {
-    resp.anulada = !resp.anulada;
-    if (resp.anulada) resp.marcada = null;
-  }
-
-  guardar(): void {
-    const r = this.actual();
-    if (!r) return;
-    this.registrosApi
-      .update(r.id, {
-        nombre: this.nombreEdit,
-        apellidos: this.apellidosEdit,
-        colegio: this.colegioEdit,
-        respuestas: this.respuestasEdit.map((rr) => ({
-          numero: rr.numero,
-          marcada: rr.marcada,
-          anulada: rr.anulada,
-        })),
+  /** Una ficha sin nombre contaría en el ranking y en el Excel: se pide confirmar dos veces. */
+  confirmar(registro: Registro): void {
+    if (registro.alumno) {
+      this.store.confirmar();
+      return;
+    }
+    this.dialog
+      .open(ConfirmDialogComponent, {
+        data: {
+          title: 'La ficha no tiene nombre',
+          message:
+            'Si la confirmas así, aparecerá sin nombre en el ranking y en el Excel, y no se puede deshacer.',
+          confirmLabel: 'Confirmar igual',
+          danger: true,
+        },
       })
-      .subscribe(() => this.notifier.success('Cambios guardados'));
-  }
-
-  confirmar(): void {
-    const r = this.actual();
-    if (!r) return;
-    this.guardar();
-    this.registrosApi.confirmar(r.id).subscribe(() => {
-      this.notifier.success('Ficha confirmada');
-      this.cargarRegistros();
-    });
-  }
-
-  siguiente(): void {
-    const r = this.actual();
-    if (!r) return;
-    const lista = this.registros();
-    const idx = lista.findIndex((x) => x.id === r.id);
-    if (idx >= 0 && idx < lista.length - 1) this.seleccionar(lista[idx + 1]);
-  }
-
-  anterior(): void {
-    const r = this.actual();
-    if (!r) return;
-    const lista = this.registros();
-    const idx = lista.findIndex((x) => x.id === r.id);
-    if (idx > 0) this.seleccionar(lista[idx - 1]);
-  }
-
-  editarFoto(): void {
-    this.router.navigate(['/app/lotes/subir'], {
-      queryParams: { bloqueId: this.bloqueId, reemplazarRegistroId: this.actual()?.id },
-    });
-  }
-
-  get estadoLegible(): string {
-    const e = this.actual()?.estado;
-    if (e === EstadoRegistro.Confirmado) return 'Confirmado';
-    if (e === EstadoRegistro.EnRevision) return 'En revisión';
-    return 'Libre';
+      .afterClosed()
+      .subscribe((ok) => {
+        if (ok) this.store.confirmar();
+      });
   }
 }
