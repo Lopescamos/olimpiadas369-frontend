@@ -2,13 +2,14 @@ import { BaseEntity } from '../../../shared/domain/model/base-entity';
 
 export class AuditoriaAccion implements BaseEntity {
   constructor(
-    public readonly id: number,
-    public readonly usuarioId: number,
-    public readonly usuarioNombre: string,
-    public readonly accion: string,
-    public readonly entidad: string,
-    public readonly entidadId: number | null,
-    public readonly detalle: string | null,
-    public readonly ocurridoEn: Date,
+    readonly id: number,
+    /** null si no había sesión, como en el propio inicio de sesión. */
+    readonly usuarioId: number | null,
+    /** Nombre del comando del backend, ej. `ConfirmarRegistroCommand`. */
+    readonly accion: string,
+    readonly entidad: string,
+    /** null si la acción falló o no devuelve un id. */
+    readonly entidadId: number | null,
+    readonly fecha: Date,
   ) {}
 }

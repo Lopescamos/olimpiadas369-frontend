@@ -14,12 +14,10 @@ const PROHIBIDO = {
   presentation: ['infrastructure'],
 };
 
-/** Contextos que todavía no pasaron a la estructura nueva. Cada rama quita el suyo. */
-const PENDIENTES = ['audit'];
-
-const ubicar = (ruta) => {
-  const [contexto, capa] = relative(APP, ruta).split(sep);
-  return { contexto, capa: CAPAS.includes(capa) ? capa : null };
+/** Capa de un archivo dentro de su contexto, o null si está en la raíz de la app. */
+const capaDe = (ruta) => {
+  const capa = relative(APP, ruta).split(sep)[1];
+  return CAPAS.includes(capa) ? capa : null;
 };
 
 const archivos = readdirSync(APP, { recursive: true })
@@ -28,14 +26,13 @@ const archivos = readdirSync(APP, { recursive: true })
 
 const errores = [];
 for (const archivo of archivos) {
-  const origen = ubicar(archivo);
-  if (!origen.capa || PENDIENTES.includes(origen.contexto)) continue;
+  const origen = capaDe(archivo);
+  if (!origen) continue;
   const codigo = readFileSync(archivo, 'utf8');
   for (const [, ruta] of codigo.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)) {
-    const destino = ubicar(resolve(dirname(archivo), ruta));
-    if (PENDIENTES.includes(destino.contexto)) continue;
-    if (PROHIBIDO[origen.capa].includes(destino.capa)) {
-      errores.push(`${relative(APP, archivo)}: ${origen.capa} no puede importar ${ruta}`);
+    const destino = capaDe(resolve(dirname(archivo), ruta));
+    if (PROHIBIDO[origen].includes(destino)) {
+      errores.push(`${relative(APP, archivo)}: ${origen} no puede importar ${ruta}`);
     }
   }
 }
@@ -44,5 +41,4 @@ if (errores.length > 0) {
   console.error(`Capas: ${errores.length} dependencia(s) no permitida(s)\n${errores.join('\n')}`);
   process.exit(1);
 }
-const aviso = PENDIENTES.length > 0 ? ` Sin revisar: ${PENDIENTES.join(', ')}.` : '';
-console.log(`Capas: sin dependencias no permitidas.${aviso}`);
+console.log('Capas: sin dependencias no permitidas.');
