@@ -1,45 +1,41 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
-export interface SubidaLoteResponse {
-  loteId: number;
-  totalFotos: number;
-  fotosRecibidas: number;
-}
-
-export interface SignedUrlResponse {
+interface SignedUrlResource {
   url: string;
-  expiresAt: string;
+  expiresInSeconds: number;
 }
 
-/**
- * API de imágenes — en producción la captura real la hace Flutter.
- * Esta pantalla web es para subida manual de respaldo y para "editar foto"
- * de una ficha ya existente (ver sección 9.10 del contexto).
- */
+/** La captura habitual es la app móvil; la web sube fotos como respaldo y para reemplazarlas. */
 @Injectable({ providedIn: 'root' })
 export class ImagenesApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiBaseUrl}${environment.endpoints.imagenes}`;
 
-  subirLote(bloqueId: number, archivos: File[]): Observable<SubidaLoteResponse> {
-    const form = new FormData();
-    form.append('bloqueId', String(bloqueId));
-    archivos.forEach((f) => form.append('archivos', f, f.name));
-    return this.http.post<SubidaLoteResponse>(`${this.baseUrl}/lote`, form);
+  /** Una foto por petición. Responde el id de la imagen. */
+  subir(loteId: number, ordenEnLote: number, archivo: File): Observable<number> {
+    return this.http.post<number>(this.baseUrl, conArchivo(archivo), {
+      params: { loteId, ordenEnLote },
+    });
   }
 
-  reemplazarFoto(registroId: number, archivo: File): Observable<SubidaLoteResponse> {
-    const form = new FormData();
-    form.append('archivo', archivo, archivo.name);
-    return this.http.post<SubidaLoteResponse>(`${this.baseUrl}/registro/${registroId}/reemplazar`, form);
+  /** Responde el id de la imagen nueva; la original se conserva. */
+  reemplazar(imagenId: number, archivo: File): Observable<number> {
+    return this.http.post<number>(`${this.baseUrl}/${imagenId}/reemplazar`, conArchivo(archivo));
   }
 
-  signedUrl(imagenId: number): Observable<string> {
+  /** Versión con DNI y celular tapados. La URL no vence: no guardarla ni compartirla. */
+  urlCensurada(imagenId: number): Observable<string> {
     return this.http
-      .get<SignedUrlResponse>(`${this.baseUrl}/${imagenId}/signed-url`)
+      .get<SignedUrlResource>(`${this.baseUrl}/${imagenId}/signed-url`)
       .pipe(map((r) => r.url));
   }
+}
+
+function conArchivo(archivo: File): FormData {
+  const form = new FormData();
+  form.append('file', archivo, archivo.name);
+  return form;
 }

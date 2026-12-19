@@ -1,17 +1,23 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Lote } from '../../domain/model/lote.entity';
 import { EstadoLote } from '../../domain/model/estado-lote.enum';
+import { Lote } from '../../domain/model/lote.entity';
 
 interface LoteResource {
   id: number;
   bloqueId: number;
+  tutorId: number;
   estado: string;
-  totalFotos: number;
-  fotosSubidas: number;
-  creadoEn: string;
+  totalFotosEsperadas?: number | null;
+  totalFotosRecibidas: number;
+}
+
+export interface AbrirLoteRequest {
+  bloqueId: number;
+  tutorId: number;
+  totalFotosEsperadas?: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -19,22 +25,22 @@ export class LotesApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiBaseUrl}${environment.endpoints.lotes}`;
 
-  listByBloque(bloqueId: number): Observable<Lote[]> {
-    return this.http
-      .get<LoteResource[]>(this.baseUrl, { params: new HttpParams().set('bloqueId', bloqueId) })
-      .pipe(map((lista) => (lista ?? []).map(this.toEntity)));
-  }
-
   getById(id: number): Observable<Lote> {
-    return this.http.get<LoteResource>(`${this.baseUrl}/${id}`).pipe(map(this.toEntity));
+    return this.http.get<LoteResource>(`${this.baseUrl}/${id}`).pipe(map(toLote));
   }
 
-  create(bloqueId: number): Observable<Lote> {
-    return this.http
-      .post<LoteResource>(this.baseUrl, { bloqueId })
-      .pipe(map(this.toEntity));
+  abrir(payload: AbrirLoteRequest): Observable<number> {
+    return this.http.post<number>(this.baseUrl, payload);
   }
+}
 
-  private toEntity = (r: LoteResource): Lote =>
-    new Lote(r.id, r.bloqueId, r.estado as EstadoLote, r.totalFotos, r.fotosSubidas, new Date(r.creadoEn));
+function toLote(r: LoteResource): Lote {
+  return new Lote(
+    r.id,
+    r.bloqueId,
+    r.tutorId,
+    r.estado as EstadoLote,
+    r.totalFotosEsperadas ?? null,
+    r.totalFotosRecibidas,
+  );
 }

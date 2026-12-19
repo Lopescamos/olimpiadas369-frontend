@@ -3,16 +3,12 @@ import { EstadoLote } from './estado-lote.enum';
 
 export class Lote implements BaseEntity {
   constructor(
-    public readonly id: number,
-    public readonly bloqueId: number,
-    public readonly estado: EstadoLote,
-    public readonly totalFotos: number,
-    public readonly fotosSubidas: number,
-    public readonly creadoEn: Date,
+    readonly id: number,
+    readonly bloqueId: number,
+    readonly tutorId: number,
+    readonly estado: EstadoLote,
+    readonly totalFotosEsperadas: number | null,
+    /** El backend todavía no lo actualiza al subir fotos. */
+    readonly totalFotosRecibidas: number,
   ) {}
-
-  get avance(): number {
-    if (this.totalFotos === 0) return 0;
-    return this.fotosSubidas / this.totalFotos;
-  }
 }

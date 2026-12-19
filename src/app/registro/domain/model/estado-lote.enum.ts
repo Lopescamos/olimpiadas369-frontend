@@ -1,7 +1,6 @@
 export enum EstadoLote {
-  Pendiente = 'PENDIENTE',
+  Abierto = 'ABIERTO',
   Subiendo = 'SUBIENDO',
-  Completo = 'COMPLETO',
-  Procesando = 'PROCESANDO',
-  Listo = 'LISTO',
+  Subido = 'SUBIDO',
+  Procesado = 'PROCESADO',
 }
