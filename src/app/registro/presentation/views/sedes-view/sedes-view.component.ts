@@ -1,135 +1,97 @@
-import { Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { SedesApi } from '../../../infrastructure/sedes-api/sedes-api';
-import { Sede } from '../../../domain/model/sede.entity';
-import { CurrentSedeStore } from '../../../../shared/application/current-sede.store';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { SesionStore } from '../../../../iam/application/sesion.store';
-import { NotificationService } from '../../../../shared/application/notification.service';
 import { EmptyStateComponent } from '../../../../shared/presentation/components/empty-state/empty-state.component';
-import { Component as NgComponent, Inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { SedesStore } from '../../../application/sedes.store';
+import { Sede } from '../../../domain/model/sede.entity';
+import { CrearSedeDialogComponent } from '../../components/crear-sede-dialog.component';
 
-@NgComponent({
-  selector: 'app-crear-sede-dialog',
-  standalone: true,
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule],
-  template: `
-    <h2 mat-dialog-title>Nueva sede</h2>
-    <mat-dialog-content>
-      <form [formGroup]="form" class="o369-stack">
-        <mat-form-field appearance="outline">
-          <mat-label>Nombre de la sede</mat-label>
-          <input matInput formControlName="nombre" />
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Dirección (opcional)</mat-label>
-          <input matInput formControlName="direccion" />
-        </mat-form-field>
-      </form>
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button (click)="dialogRef.close()">Cancelar</button>
-      <button mat-flat-button color="primary" [disabled]="form.invalid" (click)="dialogRef.close(form.value)">
-        Crear
-      </button>
-    </mat-dialog-actions>
-  `,
-})
-export class CrearSedeDialog {
-  readonly dialogRef = inject(MatDialogRef<CrearSedeDialog>);
-  private readonly fb = inject(FormBuilder);
-  readonly form = this.fb.nonNullable.group({
-    nombre: ['', Validators.required],
-    direccion: [''],
-  });
-}
+const ESTADOS: Record<string, string> = {
+  PROGRAMADA: 'Programada',
+  EN_CURSO: 'En curso',
+  CERRADA: 'Cerrada',
+};
 
 @Component({
   selector: 'app-sedes-view',
-  standalone: true,
-  imports: [MatCardModule, MatButtonModule, MatIconModule, EmptyStateComponent],
+  imports: [DatePipe, MatButtonModule, MatIconModule, MatProgressBarModule, EmptyStateComponent],
   template: `
     <div class="o369-page o369-stack">
       <div class="o369-row">
         <h1 class="o369-title">Sedes</h1>
-        <span style="flex:1"></span>
+        <span class="o369-spacer"></span>
         @if (sesion.esAdmin()) {
-          <button mat-flat-button color="primary" (click)="nuevaSede()">
-            <mat-icon>add</mat-icon> Nueva sede
-          </button>
+          <button mat-flat-button (click)="nuevaSede()"><mat-icon>add</mat-icon> Nueva sede</button>
         }
       </div>
-
-      @if (sedes().length === 0) {
-        <app-empty-state icon="location_on" title="No hay sedes registradas" message="Crea la primera sede del evento para comenzar." />
-      } @else {
-        <div class="grid">
-          @for (s of sedes(); track s.id) {
-            <mat-card class="sede-card" [class.active]="s.id === currentSedeSvc.sedeId()" (click)="seleccionar(s)">
-              <div class="head">
-                <mat-icon>location_on</mat-icon>
+      @if (store.cargando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      @if (store.error(); as error) {
+        <app-empty-state icon="cloud_off" title="No se pudo cargar" [message]="error">
+          <button mat-button (click)="store.cargar()">Reintentar</button>
+        </app-empty-state>
+      } @else if (store.sedes().length > 0) {
+        <div class="o369-grid">
+          @for (s of store.sedes(); track s.id) {
+            <button type="button" class="o369-card sede" [class.activa]="s === store.activa()" (click)="activar(s)">
+              <span class="o369-row">
                 <strong>{{ s.nombre }}</strong>
-              </div>
-              @if (s.direccion) { <div class="addr o369-muted">{{ s.direccion }}</div> }
-              @if (s.id === currentSedeSvc.sedeId()) {
-                <div class="badge">Sede activa</div>
+                <span class="o369-spacer"></span>
+                <span class="o369-tag">{{ estado(s) }}</span>
+              </span>
+              <span class="o369-muted">{{ s.fechaEvento | date: 'dd/MM/yyyy' }}</span>
+              @if (s.direccion) {
+                <span class="o369-muted">{{ s.direccion }}</span>
               }
-            </mat-card>
+              @if (s === store.activa()) {
+                <span class="o369-tag ok">Sede activa</span>
+              }
+            </button>
           }
         </div>
+      } @else if (!store.cargando()) {
+        <app-empty-state icon="location_on" title="No hay sedes registradas" message="Un administrador debe crear la primera." />
       }
     </div>
   `,
-  styles: [
-    `
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-      .sede-card { padding: 16px; cursor: pointer; border: 2px solid transparent; transition: all .15s ease; }
-      .sede-card:hover { border-color: var(--o369-border); }
-      .sede-card.active { border-color: var(--o369-primary); }
-      .head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-      .addr { font-size: 13px; }
-      .badge { display: inline-block; background: var(--o369-primary); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-top: 8px; font-weight: 500; }
-    `,
-  ],
+  styles: `
+    .sede { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+    .sede > .o369-row { width: 100%; }
+    .sede:hover { border-color: var(--o369-text-muted); }
+    .sede.activa { border-color: var(--o369-primary); }
+  `,
 })
 export class SedesViewComponent {
-  private readonly api = inject(SedesApi);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
-  private readonly notifier = inject(NotificationService);
+  readonly store = inject(SedesStore);
   readonly sesion = inject(SesionStore);
-  readonly currentSedeSvc = inject(CurrentSedeStore);
-
-  readonly sedes = signal<Sede[]>([]);
 
   constructor() {
-    this.recargar();
+    this.store.cargar();
   }
 
-  recargar(): void {
-    this.api.getAll().subscribe((lista) => this.sedes.set(lista));
+  estado(s: Sede): string {
+    return ESTADOS[s.estado] ?? s.estado;
   }
 
-  seleccionar(s: Sede): void {
-    this.currentSedeSvc.setSede(s.id);
-    this.notifier.success(`Sede activa: ${s.nombre}`);
+  activar(s: Sede): void {
+    this.store.activar(s);
     this.router.navigateByUrl('/app/bloques');
   }
 
   nuevaSede(): void {
-    this.dialog.open(CrearSedeDialog).afterClosed().subscribe((value) => {
-      if (!value?.nombre) return;
-      this.api.create({ nombre: value.nombre, direccion: value.direccion || undefined }).subscribe(() => {
-        this.notifier.success('Sede creada');
-        this.recargar();
+    this.dialog
+      .open(CrearSedeDialogComponent)
+      .afterClosed()
+      .subscribe((sede) => {
+        if (sede) this.store.crear(sede);
       });
-    });
   }
 }
