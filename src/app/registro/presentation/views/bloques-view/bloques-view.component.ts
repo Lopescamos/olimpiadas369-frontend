@@ -13,7 +13,7 @@ import { BloquesApi } from '../../../infrastructure/bloques-api/bloques-api';
 import { Bloque } from '../../../domain/model/bloque.entity';
 import { ClaveRespuestasApi } from '../../../infrastructure/clave-respuestas-api/clave-respuestas-api';
 import { CurrentSedeStore } from '../../../../shared/application/current-sede.store';
-import { CurrentUserService } from '../../../../iam/presentation/current-user.service';
+import { SesionStore } from '../../../../iam/application/sesion.store';
 import { NotificationService } from '../../../../shared/application/notification.service';
 import { Curso, CURSO_LABEL } from '../../../domain/model/curso.enum';
 import { Nivel, NIVEL_LABEL } from '../../../domain/model/nivel.enum';
@@ -163,7 +163,7 @@ export class BloquesViewComponent {
   private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(NotificationService);
   readonly currentSedeSvc = inject(CurrentSedeStore);
-  readonly currentUser = inject(CurrentUserService);
+  readonly sesion = inject(SesionStore);
 
   readonly bloques = signal<Bloque[]>([]);
 

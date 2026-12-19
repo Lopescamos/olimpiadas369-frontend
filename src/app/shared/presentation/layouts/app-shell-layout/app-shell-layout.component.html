@@ -30,7 +30,7 @@
         <mat-icon matListItemIcon>file_download</mat-icon>
         <span matListItemTitle>Exportación</span>
       </a>
-      @if (currentUser.isAdmin()) {
+      @if (sesion.esAdmin()) {
         <a mat-list-item routerLink="/app/usuarios" routerLinkActive="active">
           <mat-icon matListItemIcon>group</mat-icon>
           <span matListItemTitle>Usuarios</span>
@@ -51,7 +51,7 @@
       <span class="spacer"></span>
       <button mat-button [matMenuTriggerFor]="userMenu">
         <mat-icon>account_circle</mat-icon>
-        <span class="user-name">{{ currentUser.displayName() }}</span>
+        <span class="user-name">{{ sesion.nombreVisible() }}</span>
       </button>
       <mat-menu #userMenu="matMenu">
         <button mat-menu-item (click)="logout()">

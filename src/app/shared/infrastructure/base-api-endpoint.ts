@@ -4,9 +4,8 @@ import { BaseAssembler } from './base-assembler';
 import { BaseResource } from './base-response';
 
 /**
- * Endpoint CRUD genérico. Cada infrastructure/<x>-api instancia uno concreto.
- * Los contextos con operaciones custom (confirm, aplicar-clave, etc.) extienden
- * y agregan métodos propios.
+ * Operaciones comunes a los recursos de la API. Los POST del backend responden solo el id;
+ * los que devuelven otra cosa tienen su propio método.
  */
 export abstract class BaseApiEndpoint<
   TEntity,
@@ -26,25 +25,13 @@ export abstract class BaseApiEndpoint<
       .pipe(map((response) => this.assembler.toEntitiesFromResponse(response)));
   }
 
-  getById(id: number | string): Observable<TEntity> {
+  getById(id: number): Observable<TEntity> {
     return this.http
       .get<TResource>(`${this.baseUrl}/${id}`)
       .pipe(map((resource) => this.assembler.toEntityFromResource(resource)));
   }
 
-  create<TPayload = unknown>(payload: TPayload): Observable<TEntity> {
-    return this.http
-      .post<TResource>(this.baseUrl, payload)
-      .pipe(map((resource) => this.assembler.toEntityFromResource(resource)));
-  }
-
-  update<TPayload = unknown>(id: number | string, payload: TPayload): Observable<TEntity> {
-    return this.http
-      .put<TResource>(`${this.baseUrl}/${id}`, payload)
-      .pipe(map((resource) => this.assembler.toEntityFromResource(resource)));
-  }
-
-  delete(id: number | string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  create<TPayload>(payload: TPayload): Observable<number> {
+    return this.http.post<number>(this.baseUrl, payload);
   }
 }

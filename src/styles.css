@@ -31,3 +31,11 @@ body { font-family: 'Inter', Roboto, system-ui, -apple-system, sans-serif; backg
 .o369-subtitle { font-size: 14px; color: var(--o369-text-muted); margin: 0; }
 
 .full-width { width: 100%; }
+
+.o369-spacer { flex: 1; }
+.o369-tabla { overflow-x: auto; padding: 0; }
+.o369-error { color: var(--o369-danger); margin: 0; }
+.o369-dialog-form { min-width: min(320px, 70vw); padding-top: var(--o369-space-2); }
+.o369-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: var(--o369-surface-alt); color: var(--o369-text-muted); }
+.o369-tag.ok { background: #d1fae5; color: var(--o369-success); }
+.o369-tag.aviso { background: #fef3c7; color: var(--o369-warning); }

@@ -9,7 +9,7 @@ import { ExportacionApi } from '../../../infrastructure/exportacion-api/exportac
 import { BloquesApi } from '../../../../registro/infrastructure/bloques-api/bloques-api';
 import { Bloque } from '../../../../registro/domain/model/bloque.entity';
 import { CurrentSedeStore } from '../../../../shared/application/current-sede.store';
-import { CurrentUserService } from '../../../../iam/presentation/current-user.service';
+import { SesionStore } from '../../../../iam/application/sesion.store';
 import { NotificationService } from '../../../../shared/application/notification.service';
 import { CURSO_LABEL } from '../../../../registro/domain/model/curso.enum';
 import { NIVEL_LABEL } from '../../../../registro/domain/model/nivel.enum';
@@ -54,7 +54,7 @@ import { NIVEL_LABEL } from '../../../../registro/domain/model/nivel.enum';
         </div>
       </mat-card>
 
-      @if (currentUser.isAdmin()) {
+      @if (sesion.esAdmin()) {
         <mat-card style="padding:20px" class="o369-stack">
           <h3 style="margin:0">Toda la sede (solo administrador)</h3>
           <p class="o369-muted">Genera un único Excel con todos los bloques de la sede activa, en pestañas separadas.</p>
@@ -75,7 +75,7 @@ export class ExportacionViewComponent {
   private readonly bloquesApi = inject(BloquesApi);
   private readonly notifier = inject(NotificationService);
   readonly currentSede = inject(CurrentSedeStore);
-  readonly currentUser = inject(CurrentUserService);
+  readonly sesion = inject(SesionStore);
 
   readonly bloques = signal<Bloque[]>([]);
   bloqueIdSeleccionado: number | null = null;

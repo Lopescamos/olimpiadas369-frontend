@@ -3,17 +3,13 @@ import { BaseResource } from '../../../shared/infrastructure/base-response';
 export interface SedeResource extends BaseResource {
   id: number;
   nombre: string;
-  direccion?: string | null;
-  activa?: boolean;
+  direccion?: string;
+  fechaEvento: string;
+  estado: string;
 }
 
-export interface CreateSedeRequest {
+export interface CrearSedeRequest {
   nombre: string;
   direccion?: string;
-}
-
-export interface UpdateSedeRequest {
-  nombre?: string;
-  direccion?: string;
-  activa?: boolean;
+  fechaEvento: string;
 }

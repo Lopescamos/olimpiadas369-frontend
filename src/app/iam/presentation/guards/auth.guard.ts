@@ -1,11 +1,10 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthenticationApi } from '../../infrastructure/authentication-api/authentication-api';
+import { SesionStore } from '../../application/sesion.store';
 
-export const authGuard: CanActivateFn = () => {
-  const auth = inject(AuthenticationApi);
-  const router = inject(Router);
-  if (auth.getToken()) return true;
-  router.navigateByUrl('/login');
-  return false;
-};
+export const authGuard: CanActivateFn = () =>
+  inject(SesionStore).estaAutenticado() || inject(Router).parseUrl('/login');
+
+/** Para el login: quien ya tiene sesión entra directo. */
+export const invitadoGuard: CanActivateFn = () =>
+  !inject(SesionStore).estaAutenticado() || inject(Router).parseUrl('/app/dashboard');
