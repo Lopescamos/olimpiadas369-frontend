@@ -1,166 +1,162 @@
-import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { ClaveRespuestasApi } from '../../../infrastructure/clave-respuestas-api/clave-respuestas-api';
-import { Curso, CURSO_LABEL } from '../../../domain/model/curso.enum';
-import { Nivel, NIVEL_LABEL } from '../../../domain/model/nivel.enum';
-import { GRADOS_POR_NIVEL } from '../../../domain/model/grado.enum';
-import { Opcion, OPCIONES } from '../../../domain/model/opcion.enum';
-import { NotificationService } from '../../../../shared/application/notification.service';
-import { ClaveRespuestas } from '../../../domain/model/clave-respuestas.entity';
+import { MatDialog } from '@angular/material/dialog';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { ClavesStore } from '../../../application/claves.store';
+import { ClaveRespuestas, TOTAL_PREGUNTAS } from '../../../domain/model/clave-respuestas.entity';
+import { TipoCorreccion } from '../../../domain/model/correccion-clave.entity';
+import { Curso } from '../../../domain/model/curso.enum';
+import { etiquetaExamen } from '../../../domain/model/examen';
+import { Grado } from '../../../domain/model/grado.enum';
+import { Nivel } from '../../../domain/model/nivel.enum';
+import { Opcion } from '../../../domain/model/opcion.enum';
+import { CorregirPreguntaDialogComponent } from '../../components/corregir-pregunta-dialog.component';
+import { ExamenFieldsComponent } from '../../components/examen-fields.component';
+import { OpcionesPreguntaComponent } from '../../components/opciones-pregunta.component';
+
+const sinResponder = (): (Opcion | null)[] => Array(TOTAL_PREGUNTAS).fill(null);
 
 @Component({
   selector: 'app-clave-respuestas-view',
-  standalone: true,
   imports: [
     ReactiveFormsModule,
-    MatCardModule,
     MatButtonModule,
-    MatIconModule,
-    MatFormFieldModule,
-    MatSelectModule,
+    MatProgressBarModule,
+    ExamenFieldsComponent,
+    OpcionesPreguntaComponent,
   ],
   template: `
     <div class="o369-page o369-stack">
-      <h1 class="o369-title">Clave de respuestas</h1>
-      <p class="o369-subtitle">
-        La clave se carga una vez por curso + nivel + grado y se reutiliza en todas las sedes.
-        Debe existir antes de capturar fichas del bloque.
-      </p>
-
-      <mat-card class="o369-stack" style="padding:20px">
-        <form [formGroup]="scopeForm" class="o369-row">
-          <mat-form-field appearance="outline">
-            <mat-label>Curso</mat-label>
-            <mat-select formControlName="curso">
-              @for (c of cursos; track c) { <mat-option [value]="c">{{ cursoLabel(c) }}</mat-option> }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Nivel</mat-label>
-            <mat-select formControlName="nivel" (selectionChange)="scopeForm.patchValue({ grado: '' })">
-              @for (n of niveles; track n) { <mat-option [value]="n">{{ nivelLabel(n) }}</mat-option> }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Grado</mat-label>
-            <mat-select formControlName="grado">
-              @for (g of gradosDisponibles; track g) { <mat-option [value]="g">{{ g }}</mat-option> }
-            </mat-select>
-          </mat-form-field>
-          <span style="flex:1"></span>
-          <button mat-flat-button color="primary" (click)="cargarClave()" [disabled]="scopeForm.invalid">
-            Buscar clave
-          </button>
-        </form>
-      </mat-card>
-
-      @if (scopeForm.valid && mostrarPreguntas()) {
-        <mat-card style="padding:20px">
-          <h3 style="margin-top:0">
-            {{ claveActual() ? 'Editar clave' : 'Nueva clave' }} —
-            {{ cursoLabel(scopeForm.controls.curso.value) }},
-            {{ nivelLabel(scopeForm.controls.nivel.value) }}, {{ scopeForm.controls.grado.value }}
-          </h3>
-
+      <div>
+        <h1 class="o369-title">Claves de respuestas</h1>
+        <p class="o369-subtitle">Una clave vale para un curso y grado en todas las sedes. Inicial no lleva clave.</p>
+      </div>
+      <form class="o369-card o369-row" [formGroup]="examen" (ngSubmit)="buscar()">
+        <app-examen-fields [form]="examen" [niveles]="niveles" />
+        <button mat-flat-button type="submit" [disabled]="examen.invalid">Buscar clave</button>
+      </form>
+      @if (store.cargando() || store.guardando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      @if (store.error(); as error) {
+        <p class="o369-error">{{ error }}</p>
+      }
+      @if (store.resultado(); as r) {
+        <section class="o369-card o369-stack">
+          <div>
+            <h2 class="o369-title">{{ etiqueta(r.examen) }}</h2>
+            <p class="o369-subtitle">
+              @if (r.clave; as clave) {
+                Versión {{ clave.version }}. Para cambiar una respuesta, corrige esa pregunta.
+              } @else {
+                Todavía no tiene clave. Marca las {{ total }} respuestas correctas.
+              }
+            </p>
+          </div>
           <div class="preguntas">
-            @for (i of pregIndices; track i) {
-              <div class="preg-row">
-                <span class="num">P{{ i }}</span>
-                <div class="opciones">
-                  @for (op of opciones; track op) {
-                    <button
-                      type="button"
-                      class="opcion"
-                      [class.selected]="claveLocal[i - 1] === op"
-                      (click)="marcar(i - 1, op)"
-                    >
-                      {{ op }}
-                    </button>
-                  }
-                </div>
+            @for (respuesta of r.clave?.respuestas ?? nuevas(); track $index) {
+              <div class="pregunta">
+                <span class="o369-muted numero">{{ $index + 1 }}</span>
+                <app-opciones-pregunta
+                  [numero]="$index + 1"
+                  [valor]="respuesta"
+                  [soloLectura]="r.clave !== null"
+                  (valorChange)="marcar($index, $event)"
+                />
+                @if (r.clave; as clave) {
+                  <button mat-button [disabled]="store.guardando()" (click)="corregir(clave, $index + 1)">Corregir</button>
+                }
               </div>
             }
           </div>
-
-          <div class="o369-row" style="margin-top:16px">
-            <span style="flex:1"></span>
-            <button mat-flat-button color="primary" [disabled]="!claveCompleta" (click)="guardar()">
-              {{ claveActual() ? 'Guardar cambios' : 'Crear clave' }}
-            </button>
-          </div>
-        </mat-card>
+          @if (!r.clave) {
+            <div class="o369-row">
+              <span class="o369-muted">{{ marcadas() }} de {{ total }} marcadas</span>
+              <span class="o369-spacer"></span>
+              <button mat-flat-button [disabled]="marcadas() < total || store.guardando()" (click)="crear()">
+                Crear clave
+              </button>
+            </div>
+          }
+        </section>
+        @if (r.correcciones.length > 0) {
+          <section class="o369-card">
+            <h2 class="o369-title">Correcciones</h2>
+            <ul class="historial">
+              @for (c of r.correcciones; track c.id) {
+                <li>
+                  <strong>Pregunta {{ c.numeroPregunta }}</strong>:
+                  @if (c.tipo === Tipo.ErrorRegistro) {
+                    cambió de {{ c.opcionAnterior }} a {{ c.opcionNueva }}.
+                  } @else {
+                    mal planteada, +1 punto a todos.
+                  }
+                  <span class="o369-muted">Fichas que cambiaron: {{ c.fichasRecalculadas }}. {{ c.motivo }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
       }
     </div>
   `,
-  styles: [
-    `
-      .preguntas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-      .preg-row { display: flex; align-items: center; gap: 12px; }
-      .num { width: 36px; font-weight: 600; color: var(--o369-text-muted); font-size: 13px; }
-      .opciones { display: flex; gap: 6px; }
-      .opcion { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--o369-border); background: #fff; cursor: pointer; font-weight: 500; }
-      .opcion.selected { background: var(--o369-primary); color: #fff; border-color: var(--o369-primary); }
-    `,
-  ],
+  styles: `
+    .preguntas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 8px 24px; }
+    .pregunta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .numero { width: 24px; text-align: right; font-weight: 600; }
+    .historial { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+  `,
 })
 export class ClaveRespuestasViewComponent {
-  private readonly fb = inject(FormBuilder);
-  private readonly api = inject(ClaveRespuestasApi);
-  private readonly notifier = inject(NotificationService);
+  private readonly dialog = inject(MatDialog);
+  readonly store = inject(ClavesStore);
+  readonly niveles = [Nivel.Primaria, Nivel.Secundaria];
+  readonly total = TOTAL_PREGUNTAS;
+  readonly Tipo = TipoCorreccion;
+  readonly etiqueta = etiquetaExamen;
 
-  readonly cursos = [Curso.Matematica, Curso.Comunicacion];
-  readonly niveles = [Nivel.Primaria, Nivel.Secundaria]; // Inicial no tiene clave A-E
-  readonly opciones = OPCIONES;
-  readonly pregIndices = Array.from({ length: 20 }, (_, i) => i + 1);
-
-  readonly scopeForm = this.fb.nonNullable.group({
-    curso: [Curso.Matematica, Validators.required],
-    nivel: [Nivel.Primaria, Validators.required],
-    grado: ['', Validators.required],
+  readonly examen = new FormGroup({
+    curso: new FormControl(Curso.Matematica, { nonNullable: true }),
+    nivel: new FormControl(Nivel.Primaria, { nonNullable: true }),
+    grado: new FormControl<Grado | null>(null, Validators.required),
   });
+  readonly nuevas = signal(sinResponder());
+  readonly marcadas = computed(() => this.nuevas().filter((o) => o !== null).length);
 
-  readonly claveActual = signal<ClaveRespuestas | null>(null);
-  readonly mostrarPreguntas = signal(false);
-  claveLocal: (Opcion | null)[] = Array(20).fill(null);
-
-  get gradosDisponibles() {
-    return GRADOS_POR_NIVEL[this.scopeForm.controls.nivel.value] ?? [];
+  constructor() {
+    this.store.limpiar();
   }
 
-  get claveCompleta(): boolean {
-    return this.claveLocal.every((o) => o !== null);
+  buscar(): void {
+    const { curso, nivel, grado } = this.examen.getRawValue();
+    if (!grado) return;
+    this.nuevas.set(sinResponder());
+    this.store.buscar({ curso, nivel, grado });
   }
 
-  cargarClave(): void {
-    const { curso, nivel, grado } = this.scopeForm.getRawValue();
-    this.api.getByScope(curso, nivel, grado).subscribe((c) => {
-      this.claveActual.set(c);
-      this.claveLocal = Array(20).fill(null);
-      if (c) {
-        c.respuestas.forEach((r) => (this.claveLocal[r.numero - 1] = r.correcta));
-      }
-      this.mostrarPreguntas.set(true);
-    });
+  marcar(indice: number, opcion: Opcion | null): void {
+    this.nuevas.update((lista) => lista.map((o, i) => (i === indice ? opcion : o)));
   }
 
-  marcar(i: number, op: Opcion): void {
-    this.claveLocal[i] = this.claveLocal[i] === op ? null : op;
+  /** Usa el examen buscado, no el del formulario, que pudo cambiar después. */
+  crear(): void {
+    const examen = this.store.resultado()?.examen;
+    const respuestas = this.nuevas().filter((o) => o !== null);
+    if (examen && respuestas.length === TOTAL_PREGUNTAS) this.store.crear(examen, respuestas);
   }
 
-  guardar(): void {
-    const { curso, nivel, grado } = this.scopeForm.getRawValue();
-    const respuestas = this.claveLocal.map((op, i) => ({ numero: i + 1, correcta: op! }));
-    this.api.create({ curso, nivel, grado, respuestas }).subscribe(() => {
-      this.notifier.success('Clave guardada. Si existían fichas confirmadas, se recalcularon sus puntajes.');
-      this.cargarClave();
-    });
+  corregir(clave: ClaveRespuestas, numeroPregunta: number): void {
+    const yaInvalidada = (this.store.resultado()?.correcciones ?? []).some(
+      (c) => c.tipo === TipoCorreccion.PreguntaMalPlanteada && c.numeroPregunta === numeroPregunta,
+    );
+    this.dialog
+      .open(CorregirPreguntaDialogComponent, {
+        data: { numeroPregunta, opcionActual: clave.respuestas[numeroPregunta - 1], yaInvalidada },
+      })
+      .afterClosed()
+      .subscribe((cambio) => {
+        if (cambio) this.store.corregir(clave, cambio);
+      });
   }
-
-  cursoLabel(c: Curso) { return CURSO_LABEL[c]; }
-  nivelLabel(n: Nivel) { return NIVEL_LABEL[n]; }
 }
