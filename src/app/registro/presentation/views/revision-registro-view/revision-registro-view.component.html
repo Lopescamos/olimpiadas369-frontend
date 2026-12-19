@@ -1,122 +1,125 @@
 <div class="o369-page o369-stack">
   <div class="o369-row">
-    <h1 class="o369-title">Revisión de fichas</h1>
-    <span style="flex:1"></span>
-    @if (actual()) {
-      <mat-chip>{{ estadoLegible }}</mat-chip>
-    }
+    <div>
+      <h1 class="o369-title">Revisión de fichas</h1>
+      <p class="o369-subtitle">{{ bloque() }}</p>
+    </div>
+    <span class="o369-spacer"></span>
+    <a mat-button routerLink="/app/lotes/subir" [queryParams]="{ bloqueId: bloqueId() }">Subir fotos</a>
   </div>
 
-  @if (registros().length === 0) {
-    <app-empty-state
-      icon="fact_check"
-      title="No hay fichas pendientes en este bloque"
-      message="Cuando el modelo de visión procese un lote, aparecerán aquí para revisar."
-    />
-  } @else if (actual(); as r) {
-    <div class="split">
-      <!-- Columna izquierda: foto -->
-      <div class="o369-card foto-col">
-        <div class="foto-head">
-          <strong>Foto de la ficha</strong>
-          <button mat-button (click)="editarFoto()">
-            <mat-icon>photo_camera</mat-icon>
-            Editar foto
-          </button>
-        </div>
-        @if (imagenUrl()) {
-          <img [src]="imagenUrl()!" alt="Foto de la ficha" />
-        } @else {
-          <div class="foto-placeholder o369-muted">Cargando imagen...</div>
-        }
-      </div>
-
-      <!-- Columna derecha: datos y respuestas -->
-      <div class="datos-col o369-stack">
-        <div class="o369-card">
-          <h3>Datos del alumno</h3>
-          <div class="grid-2">
-            <mat-form-field appearance="outline">
-              <mat-label>Nombre</mat-label>
-              <input matInput [(ngModel)]="nombreEdit" />
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Apellidos</mat-label>
-              <input
-                matInput
-                [value]="apellidosEdit"
-                (input)="onApellidosInput($any($event.target).value)"
-                [matAutocomplete]="apellidosAuto"
-              />
-              <mat-autocomplete #apellidosAuto="matAutocomplete">
-                @for (s of sugerenciasApellidos(); track s) {
-                  <mat-option [value]="s">{{ s }}</mat-option>
-                }
-              </mat-autocomplete>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Colegio</mat-label>
-              <input
-                matInput
-                [value]="colegioEdit"
-                (input)="onColegioInput($any($event.target).value)"
-                [matAutocomplete]="colegioAuto"
-              />
-              <mat-autocomplete #colegioAuto="matAutocomplete">
-                @for (s of sugerenciasColegios(); track s) {
-                  <mat-option [value]="s">{{ s }}</mat-option>
-                }
-              </mat-autocomplete>
-            </mat-form-field>
-          </div>
-        </div>
-
-        <div class="o369-card">
-          <h3>Respuestas marcadas</h3>
-          <div class="respuestas">
-            @for (resp of respuestasEdit; track resp.numero) {
-              <div class="resp-row" [class.anulada]="resp.anulada">
-                <span class="num">P{{ resp.numero }}</span>
-                <div class="opciones">
-                  @for (op of OPCIONES_LETRAS; track op) {
-                    <button
-                      type="button"
-                      class="opcion"
-                      [class.selected]="resp.marcada === op"
-                      [disabled]="resp.anulada"
-                      (click)="marcarOpcion(resp, op)"
-                    >
-                      {{ op }}
-                    </button>
-                  }
-                </div>
-                <mat-checkbox [checked]="resp.anulada" (change)="toggleAnular(resp)">
-                  Anular
-                </mat-checkbox>
-                @if (resp.confianza < 0.7) {
-                  <mat-icon class="warn" matTooltip="Confianza baja — verifica">warning</mat-icon>
-                }
-              </div>
-            }
-          </div>
-        </div>
-
-        <div class="o369-row">
-          <button mat-button (click)="anterior()">
-            <mat-icon>chevron_left</mat-icon> Anterior
-          </button>
-          <button mat-button (click)="guardar()">Guardar sin confirmar</button>
-          <span style="flex:1"></span>
-          <button mat-flat-button color="primary" (click)="confirmar()">
-            Confirmar ficha
-          </button>
-          <button mat-button (click)="siguiente()">
-            Siguiente <mat-icon iconPositionEnd>chevron_right</mat-icon>
-          </button>
-        </div>
-      </div>
+  @if (store.pendientes().length > 0) {
+    <div class="pendientes" role="group" aria-label="Fichas por confirmar">
+      @for (id of store.pendientes(); track id) {
+        <button
+          type="button"
+          class="ficha-num"
+          [class.actual]="id === store.actual()?.registro?.id"
+          [disabled]="store.guardando()"
+          (click)="store.abrir(id)"
+        >
+          Ficha {{ id }}
+        </button>
+      }
     </div>
+  } @else {
+    <p class="nota">
+      No hay fichas por confirmar subidas desde este navegador. Las subidas desde la app móvil u otro
+      equipo todavía no se pueden listar aquí.
+    </p>
+  }
+
+  @if (store.cargando() || store.guardando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (store.error(); as error) {
+    <p class="o369-error" role="alert">{{ error }}</p>
+  }
+
+  @if (store.actual(); as ficha) {
+    @let r = ficha.registro;
+    <div class="split">
+      <section class="o369-card foto">
+        @if (ficha.fotoUrl && ficha.fotoUrl !== fotoFallida()) {
+          <img [src]="ficha.fotoUrl" [alt]="'Foto de la ficha ' + r.id" (error)="fotoFallida.set(ficha.fotoUrl)" />
+        } @else {
+          <div class="sin-foto o369-muted">No se pudo cargar la foto</div>
+        }
+      </section>
+
+      <section class="o369-card o369-stack">
+        <div class="o369-row">
+          <h2 class="o369-title">Ficha {{ r.id }}</h2>
+          <span class="o369-spacer"></span>
+          <span class="o369-tag" [class.ok]="r.estaConfirmado" [class.aviso]="r.tieneObservacion">
+            {{ ESTADO[r.estado] }}
+          </span>
+        </div>
+        <dl>
+          <dt>Alumno</dt>
+          <dd>{{ r.alumno ?? 'Sin leer' }}</dd>
+          <dt>Colegio</dt>
+          <dd>{{ r.colegio ?? 'Sin leer' }}</dd>
+          <dt>Correctas</dt>
+          <dd>{{ r.correctas }}</dd>
+          <dt>Incorrectas</dt>
+          <dd>{{ r.incorrectas }}</dd>
+          <dt>Anuladas</dt>
+          <dd>{{ r.anuladas }}</dd>
+          <dt>En blanco</dt>
+          <dd>{{ r.blancos }}</dd>
+          <dt>Puntaje</dt>
+          <dd>{{ r.puntaje }}</dd>
+          @if (r.confianza !== null) {
+            <dt>Confianza de lectura</dt>
+            <dd>{{ r.confianza | percent }}</dd>
+          }
+        </dl>
+        @if (!r.estaConfirmado) {
+          <p class="nota">
+            Todavía no se pueden corregir los datos ni ver las respuestas marcadas. Si la lectura está mal,
+            reemplaza la foto o deja la ficha sin confirmar.
+          </p>
+          <div class="o369-row">
+            <button mat-button [disabled]="store.guardando()" (click)="selector.click()">Reemplazar foto</button>
+            <input #selector type="file" accept="image/jpeg,image/png" hidden (change)="reemplazar(selector)" />
+            <span class="o369-spacer"></span>
+            <button mat-flat-button [disabled]="store.guardando() || store.cargando()" (click)="confirmar(r)">
+              Confirmar ficha
+            </button>
+          </div>
+        }
+      </section>
+    </div>
+  }
+
+  @if (store.confirmadas().length > 0) {
+    <section class="o369-stack">
+      <h2 class="o369-title">Confirmadas ({{ store.confirmadas().length }})</h2>
+      <div class="o369-card o369-tabla">
+        <table mat-table [dataSource]="store.confirmadas()" class="full-width">
+          <ng-container matColumnDef="alumno">
+            <th mat-header-cell *matHeaderCellDef>Alumno</th>
+            <td mat-cell *matCellDef="let c">{{ c.alumno ?? 'Sin nombre' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="colegio">
+            <th mat-header-cell *matHeaderCellDef>Colegio</th>
+            <td mat-cell *matCellDef="let c">{{ c.colegio ?? '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="puntaje">
+            <th mat-header-cell *matHeaderCellDef>Puntaje</th>
+            <td mat-cell *matCellDef="let c">{{ c.puntaje }}</td>
+          </ng-container>
+          <ng-container matColumnDef="ver">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let c">
+              <button mat-button [disabled]="store.guardando()" (click)="ver(c)">Ver</button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+        </table>
+      </div>
+    </section>
   }
 </div>

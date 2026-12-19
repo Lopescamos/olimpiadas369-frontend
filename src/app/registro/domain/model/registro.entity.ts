@@ -1,34 +1,32 @@
 import { BaseEntity } from '../../../shared/domain/model/base-entity';
 import { EstadoRegistro } from './estado-registro.enum';
-import { Opcion } from './opcion.enum';
 
-export interface RespuestaAlumno {
-  numero: number;
-  marcada: Opcion | null;
-  anulada: boolean;
-  confianza: number;
-}
-
+/** Ficha digitalizada de un alumno. La API todavía no incluye sus 20 respuestas. */
 export class Registro implements BaseEntity {
   constructor(
-    public readonly id: number,
-    public readonly bloqueId: number,
-    public readonly loteId: number,
-    public readonly imagenId: number | null,
-    public readonly nombre: string,
-    public readonly apellidos: string,
-    public readonly colegio: string,
-    public readonly estado: EstadoRegistro,
-    public readonly correctas: number,
-    public readonly incorrectas: number,
-    public readonly puntaje: number,
-    public readonly horaFinalizacion: string | null,
-    public readonly respuestas: RespuestaAlumno[],
-    public readonly observaciones: string | null,
-    public readonly confianzaGlobal: number,
+    readonly id: number,
+    readonly bloqueId: number,
+    readonly imagenId: number,
+    readonly nombre: string | null,
+    readonly apellidos: string | null,
+    /** Lo que se leyó en la ficha, sin cruzar con el catálogo de colegios. */
+    readonly colegio: string | null,
+    readonly correctas: number,
+    readonly incorrectas: number,
+    readonly anuladas: number,
+    readonly blancos: number,
+    readonly puntaje: number,
+    readonly estado: EstadoRegistro,
+    readonly tieneObservacion: boolean,
+    /** De 0 a 1. */
+    readonly confianza: number | null,
   ) {}
 
-  get requiereRevision(): boolean {
-    return this.estado !== EstadoRegistro.Confirmado || this.confianzaGlobal < 0.8;
+  get estaConfirmado(): boolean {
+    return this.estado === EstadoRegistro.Confirmado;
+  }
+
+  get alumno(): string | null {
+    return [this.apellidos, this.nombre].filter(Boolean).join(', ') || null;
   }
 }

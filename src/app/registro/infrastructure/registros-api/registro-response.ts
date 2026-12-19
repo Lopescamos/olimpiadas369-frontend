@@ -1,35 +1,21 @@
-import { BaseResource } from '../../../shared/infrastructure/base-response';
-
-export interface RespuestaAlumnoResource {
-  numero: number;
-  marcada: string | null;
-  anulada: boolean;
-  confianza: number;
-}
-
-export interface RegistroResource extends BaseResource {
+/** Los campos opcionales no llegan cuando son null. */
+export interface RegistroResource {
   id: number;
-  bloqueId: number;
   loteId: number;
-  imagenId: number | null;
-  nombre: string;
-  apellidos: string;
-  colegio: string;
-  estado: string;
-  correctas: number;
-  incorrectas: number;
-  puntaje: number;
-  horaFinalizacion: string | null;
-  respuestas: RespuestaAlumnoResource[];
-  observaciones: string | null;
-  confianzaGlobal: number;
-}
-
-export interface UpdateRegistroRequest {
+  bloqueId: number;
+  imagenId: number;
   nombre?: string;
   apellidos?: string;
-  colegio?: string;
-  horaFinalizacion?: string;
-  observaciones?: string;
-  respuestas?: { numero: number; marcada: string | null; anulada: boolean }[];
+  colegioId?: number;
+  colegioTextoExtraido?: string;
+  correctas?: number;
+  incorrectas?: number;
+  anuladas?: number;
+  blancos?: number;
+  puntaje?: number;
+  estado: string;
+  tieneObservacion?: boolean;
+  confianzaPromedio?: number;
+  confirmadoPorId?: number;
+  confirmadoAt?: string;
 }

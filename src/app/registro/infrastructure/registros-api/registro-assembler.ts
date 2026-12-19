@@ -1,7 +1,6 @@
 import { BaseAssembler } from '../../../shared/infrastructure/base-assembler';
-import { Registro } from '../../domain/model/registro.entity';
 import { EstadoRegistro } from '../../domain/model/estado-registro.enum';
-import { Opcion } from '../../domain/model/opcion.enum';
+import { Registro } from '../../domain/model/registro.entity';
 import { RegistroResource } from './registro-response';
 
 export class RegistroAssembler implements BaseAssembler<Registro, RegistroResource, RegistroResource[]> {
@@ -9,27 +8,22 @@ export class RegistroAssembler implements BaseAssembler<Registro, RegistroResour
     return new Registro(
       r.id,
       r.bloqueId,
-      r.loteId,
       r.imagenId,
-      r.nombre,
-      r.apellidos,
-      r.colegio,
+      r.nombre ?? null,
+      r.apellidos ?? null,
+      r.colegioTextoExtraido ?? null,
+      r.correctas ?? 0,
+      r.incorrectas ?? 0,
+      r.anuladas ?? 0,
+      r.blancos ?? 0,
+      r.puntaje ?? 0,
       r.estado as EstadoRegistro,
-      r.correctas,
-      r.incorrectas,
-      r.puntaje,
-      r.horaFinalizacion,
-      (r.respuestas ?? []).map((rr) => ({
-        numero: rr.numero,
-        marcada: (rr.marcada as Opcion) ?? null,
-        anulada: rr.anulada,
-        confianza: rr.confianza,
-      })),
-      r.observaciones,
-      r.confianzaGlobal,
+      r.tieneObservacion ?? false,
+      r.confianzaPromedio ?? null,
     );
   }
+
   toEntitiesFromResponse(response: RegistroResource[]): Registro[] {
-    return (response ?? []).map((r) => this.toEntityFromResource(r));
+    return response.map((r) => this.toEntityFromResource(r));
   }
 }
