@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T22:23:36.508Z",
+  "title": "Design System: Olimpiadas 369",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta azul pizarra",
+        "canonical": "oklch(23.6% 0.044 254.8)",
+        "tonalRamp": [
+          "#090b0e",
+          "#1f262e",
+          "#374352",
+          "#50637a",
+          "#71849d",
+          "#98a6b9",
+          "#c1cad5",
+          "#ebeff3"
+        ]
+      },
+      "ink-hover": {
+        "role": "neutral",
+        "displayName": "Tinta, hover del riel",
+        "canonical": "oklch(28.2% 0.051 254.9)",
+        "tonalRamp": [
+          "#090b0e",
+          "#1e262f",
+          "#354355",
+          "#4e637e",
+          "#6e84a0",
+          "#96a7bc",
+          "#c0cad7",
+          "#ebeff4"
+        ]
+      },
+      "ink-active": {
+        "role": "neutral",
+        "displayName": "Tinta, elemento activo",
+        "canonical": "oklch(34.0% 0.066 258.8)",
+        "tonalRamp": [
+          "#090b0f",
+          "#1d2532",
+          "#33435b",
+          "#4a6286",
+          "#6b84aa",
+          "#94a6c3",
+          "#bfcadb",
+          "#eaeff5"
+        ]
+      },
+      "ink-text": {
+        "role": "neutral",
+        "displayName": "Texto sobre tinta",
+        "canonical": "oklch(94.1% 0.013 255.5)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232528",
+          "#3f4247",
+          "#5d6268",
+          "#7e838a",
+          "#a1a5ab",
+          "#c7c9cc",
+          "#eeeef0"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Texto secundario sobre tinta",
+        "canonical": "oklch(75.1% 0.037 254.9)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#20262c",
+          "#394350",
+          "#536376",
+          "#748498",
+          "#9aa6b5",
+          "#c3cad3",
+          "#eceff2"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Gris frío de fondo",
+        "canonical": "oklch(96.9% 0.005 258.3)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242526",
+          "#414244",
+          "#606164",
+          "#818285",
+          "#a4a5a7",
+          "#c8c9ca",
+          "#eeeeef"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Blanco de superficie",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "surface-alt": {
+        "role": "neutral",
+        "displayName": "Gris de apoyo",
+        "canonical": "oklch(97.9% 0.003 264.5)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Línea",
+        "canonical": "oklch(90.8% 0.011 256.7)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#3f4246",
+          "#5d6267",
+          "#7e8389",
+          "#a2a5aa",
+          "#c7c9cc",
+          "#eeeeef"
+        ]
+      },
+      "border-soft": {
+        "role": "neutral",
+        "displayName": "Línea suave",
+        "canonical": "oklch(94.2% 0.007 260.7)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#404245",
+          "#5f6165",
+          "#808287",
+          "#a3a5a8",
+          "#c8c9cb",
+          "#eeeeef"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Texto",
+        "canonical": "oklch(24.8% 0.037 261.7)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#21252d",
+          "#3a4250",
+          "#566277",
+          "#768399",
+          "#9ca6b6",
+          "#c4c9d3",
+          "#eceef2"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Texto secundario",
+        "canonical": "oklch(48.7% 0.034 261.4)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#21252c",
+          "#3b424f",
+          "#576274",
+          "#778397",
+          "#9da5b4",
+          "#c4c9d2",
+          "#eceef2"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Azul institucional",
+        "canonical": "oklch(42.6% 0.115 256.6)",
+        "tonalRamp": [
+          "#070b12",
+          "#15263c",
+          "#24426c",
+          "#3361a0",
+          "#5484c5",
+          "#85a7d7",
+          "#b6cbe8",
+          "#e7effa"
+        ]
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Azul institucional oscuro",
+        "canonical": "oklch(36.1% 0.095 256.2)",
+        "tonalRamp": [
+          "#070b11",
+          "#182638",
+          "#2a4365",
+          "#3c6295",
+          "#5c84ba",
+          "#8aa7cf",
+          "#b9cbe3",
+          "#e8eff8"
+        ]
+      },
+      "primary-soft": {
+        "role": "primary",
+        "displayName": "Azul institucional suave",
+        "canonical": "oklch(94.4% 0.015 257.2)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232528",
+          "#3e4248",
+          "#5c626a",
+          "#7d838c",
+          "#a1a5ac",
+          "#c6c9cd",
+          "#edeef0"
+        ]
+      },
+      "success": {
+        "role": "success",
+        "displayName": "Verde de confirmado",
+        "canonical": "oklch(47.1% 0.095 159.8)",
+        "tonalRamp": [
+          "#060d09",
+          "#122b1e",
+          "#1c4d36",
+          "#25714e",
+          "#4b946f",
+          "#81b297",
+          "#b4d1c0",
+          "#e7f2eb"
+        ]
+      },
+      "success-soft": {
+        "role": "success",
+        "displayName": "Verde de confirmado suave",
+        "canonical": "oklch(94.6% 0.017 164.7)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#222624",
+          "#3c4440",
+          "#59645f",
+          "#798680",
+          "#9ea8a3",
+          "#c5cbc8",
+          "#edefee"
+        ]
+      },
+      "warning": {
+        "role": "warning",
+        "displayName": "Ámbar de en curso",
+        "canonical": "oklch(50.8% 0.105 71.9)",
+        "tonalRamp": [
+          "#0f0a05",
+          "#32210b",
+          "#5a3b0d",
+          "#855607",
+          "#a87735",
+          "#c29e72",
+          "#dbc5ab",
+          "#f5ede3"
+        ]
+      },
+      "warning-soft": {
+        "role": "warning",
+        "displayName": "Ámbar de en curso suave",
+        "canonical": "oklch(95.4% 0.027 85.7)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#27251f",
+          "#464137",
+          "#686050",
+          "#898271",
+          "#aaa498",
+          "#ccc9c1",
+          "#f0eeeb"
+        ]
+      },
+      "danger": {
+        "role": "danger",
+        "displayName": "Rojo de riesgo",
+        "canonical": "oklch(48.3% 0.152 27.0)",
+        "tonalRamp": [
+          "#140706",
+          "#3e1714",
+          "#702621",
+          "#a5352f",
+          "#cc594f",
+          "#e08b81",
+          "#efbab3",
+          "#fee9e6"
+        ]
+      },
+      "danger-soft": {
+        "role": "danger",
+        "displayName": "Rojo de riesgo suave",
+        "canonical": "oklch(93.9% 0.020 25.2)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#292423",
+          "#493f3e",
+          "#6c5d5c",
+          "#8e7e7c",
+          "#aea2a1",
+          "#cec7c6",
+          "#f0eeed"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Título de pantalla",
+        "purpose": "Encabezado de cada pantalla; 21px en celular."
+      },
+      "title": {
+        "displayName": "Título de sección",
+        "purpose": "Secciones, tarjetas y nombres en filas."
+      },
+      "body": {
+        "displayName": "Cuerpo",
+        "purpose": "Texto general."
+      },
+      "body-small": {
+        "displayName": "Cuerpo chico",
+        "purpose": "Contexto bajo títulos y notas."
+      },
+      "label": {
+        "displayName": "Etiqueta",
+        "purpose": "Etiquetas de estado; 13px en cabeceras de tabla."
+      },
+      "score": {
+        "displayName": "Puntaje",
+        "purpose": "Puntaje de la ficha en revisión, con cifras tabulares; 26px en celular."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flotante",
+        "value": "0 8px 24px rgba(15, 31, 51, 0.14), 0 2px 6px rgba(15, 31, 51, 0.08)",
+        "purpose": "Menús y listas desplegables."
+      },
+      {
+        "name": "dialogo",
+        "value": "0 24px 48px rgba(15, 31, 51, 0.18), 0 4px 12px rgba(15, 31, 51, 0.08)",
+        "purpose": "Diálogos de confirmación y formularios."
+      }
+    ],
+    "motion": [
+      {
+        "name": "estado",
+        "value": "150ms ease-out",
+        "purpose": "Color y fondo en hover, foco y selección; se anula con prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "celular",
+        "value": "600px"
+      },
+      {
+        "name": "acciones-bloque-apiladas",
+        "value": "760px"
+      },
+      {
+        "name": "riel-cajon",
+        "value": "768px"
+      },
+      {
+        "name": "login-una-columna",
+        "value": "860px"
+      },
+      {
+        "name": "revision-apilada",
+        "value": "980px"
+      },
+      {
+        "name": "acciones-bloque-columna-fija",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Una sola acción principal por zona: Confirmar ficha, Crear clave, Exportar.",
+      "html": "<button class=\"ds-btn-primary\">Confirmar ficha</button>",
+      "css": ".ds-btn-primary { font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--o369-primary, #1f4e8c); color: #ffffff; cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn-primary:hover { background: var(--o369-primary-dark, #173d6e); } .ds-btn-primary:focus-visible { outline: 2px solid var(--o369-primary, #1f4e8c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acción importante que no es la principal: Revisar fichas, Reemplazar foto, Exportar a Excel.",
+      "html": "<button class=\"ds-btn-secondary\">Revisar fichas</button>",
+      "css": ".ds-btn-secondary { font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border: 1px solid #c9d0da; border-radius: 6px; background: #ffffff; color: var(--o369-primary, #1f4e8c); cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn-secondary:hover { background: var(--o369-primary-soft, #e6edf7); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--o369-primary, #1f4e8c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Etiquetas de estado",
+      "kind": "chip",
+      "refersTo": "tag-done",
+      "description": "Burbuja vacía, media o llena junto al estado en texto.",
+      "html": "<span class=\"ds-tag\">Libre</span> <span class=\"ds-tag ds-tag-curso\">En curso</span> <span class=\"ds-tag ds-tag-ok\">Completado</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 12.5px; font-weight: 600; line-height: 1.4; background: #eef1f5; color: #45505f; } .ds-tag::before { content: ''; width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid currentColor; } .ds-tag-curso { background: var(--o369-warning-soft, #f8efdc); color: var(--o369-warning, #8a5a0b); } .ds-tag-curso::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); } .ds-tag-ok { background: var(--o369-success-soft, #e3f1ea); color: var(--o369-success, #1b6b48); } .ds-tag-ok::before { background: currentColor; }"
+    },
+    {
+      "name": "Hoja de respuestas",
+      "kind": "custom",
+      "refersTo": "answer-bubble-marked",
+      "description": "Firma del sistema: número de pregunta y cinco burbujas A-E; la marcada se rellena de tinta.",
+      "html": "<div class=\"ds-pregunta\"><span class=\"ds-num\">1</span><div role=\"radiogroup\" aria-label=\"Pregunta 1\" class=\"ds-opciones\"><button role=\"radio\" aria-checked=\"false\">A</button><button role=\"radio\" aria-checked=\"true\" class=\"ds-marcada\">B</button><button role=\"radio\" aria-checked=\"false\">C</button><button role=\"radio\" aria-checked=\"false\">D</button><button role=\"radio\" aria-checked=\"false\">E</button></div></div>",
+      "css": ".ds-pregunta { display: flex; align-items: center; gap: 12px; font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; } .ds-num { width: 24px; text-align: right; font-size: 14px; font-weight: 650; color: var(--o369-ink, #0f1f33); font-variant-numeric: tabular-nums; } .ds-opciones { display: flex; gap: 6px; } .ds-opciones button { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1.5px solid #b4bdca; background: #ffffff; color: #4c5667; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; } .ds-opciones button:hover { border-color: var(--o369-primary, #1f4e8c); color: var(--o369-primary, #1f4e8c); background: var(--o369-primary-soft, #e6edf7); } .ds-opciones button.ds-marcada { background: var(--o369-ink, #0f1f33); border-color: var(--o369-ink, #0f1f33); color: #ffffff; } .ds-opciones button:focus-visible { outline: 2px solid var(--o369-primary, #1f4e8c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Riel de navegación",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Riel de tinta con grupos; el activo lleva fondo más claro, texto blanco e ícono relleno.",
+      "html": "<nav class=\"ds-riel\"><span class=\"ds-grupo\">Trabajo</span><a href=\"#\" class=\"ds-activo\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M6 19h3v-6h6v6h3v-9l-6-4.5L6 10v9Zm-2 2V9l8-6 8 6v12h-7v-6h-2v6H4Z\"/></svg><span>Inicio</span></a><a href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 10c-2.7-2.3-4.7-4.4-6-6.4C4.7 13.6 4 11.8 4 10.2 4 7.7 4.8 5.8 6.4 4.3 8 2.8 9.9 2 12 2s4 .8 5.6 2.3C19.2 5.8 20 7.7 20 10.2c0 1.6-.7 3.4-2 5.4-1.3 2-3.3 4.1-6 6.4Z\"/></svg><span>Sedes</span></a></nav>",
+      "css": ".ds-riel { display: flex; flex-direction: column; gap: 2px; width: 232px; padding: 12px; background: var(--o369-ink, #0f1f33); font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; } .ds-grupo { font-size: 12px; font-weight: 600; color: var(--o369-ink-muted, #9fb0c6); padding: 8px 12px 6px; } .ds-riel a { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 6px; color: #c9d4e2; text-decoration: none; font-size: 14.5px; font-weight: 500; transition: background-color 150ms ease-out, color 150ms ease-out; } .ds-riel a svg { color: #8fa2bb; } .ds-riel a:hover { background: var(--o369-ink-2, #172a42); color: #ffffff; } .ds-riel a.ds-activo { background: var(--o369-ink-3, #22385a); color: #ffffff; font-weight: 600; } .ds-riel a.ds-activo svg { color: #ffffff; } .ds-riel a:focus-visible { outline: 2px solid #a9c4ea; outline-offset: -2px; }"
+    },
+    {
+      "name": "Sede activa",
+      "kind": "chip",
+      "refersTo": "tag-neutral",
+      "description": "Píldora de la barra superior: muestra la sede activa y lleva a Sedes para cambiarla.",
+      "html": "<a href=\"#\" class=\"ds-sede\" aria-label=\"Sede activa: Sede Demo Centro. Cambiar de sede\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 10c-2.7-2.3-4.7-4.4-6-6.4C4.7 13.6 4 11.8 4 10.2 4 7.7 4.8 5.8 6.4 4.3 8 2.8 9.9 2 12 2s4 .8 5.6 2.3C19.2 5.8 20 7.7 20 10.2c0 1.6-.7 3.4-2 5.4-1.3 2-3.3 4.1-6 6.4Z\"/></svg><span>Sede Demo Centro</span></a>",
+      "css": ".ds-sede { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px; border: 1px solid var(--o369-border, #dce1e8); border-radius: 999px; color: var(--o369-ink, #0f1f33); font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 13.5px; font-weight: 600; text-decoration: none; transition: background-color 150ms ease-out, border-color 150ms ease-out; } .ds-sede svg { color: var(--o369-text-muted, #556073); } .ds-sede:hover { background: var(--o369-surface-alt, #f7f8fa); border-color: #c9d0da; } .ds-sede:focus-visible { outline: 2px solid var(--o369-primary, #1f4e8c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Fila tipo acta",
+      "kind": "card",
+      "refersTo": "list-row",
+      "description": "Lista en una sola superficie con borde: título, detalle, cifra tabular y estado.",
+      "html": "<ul class=\"ds-lista\"><li><a href=\"#\" class=\"ds-fila\"><span class=\"ds-texto\"><strong>Matemática</strong><small>Primaria · 3.º</small></span><span class=\"ds-cifra\"><b>12</b>confirmadas</span><span class=\"ds-tag-ok\">Completado</span></a></li><li><a href=\"#\" class=\"ds-fila\"><span class=\"ds-texto\"><strong>Comunicación</strong><small>Primaria · 5.º</small></span><span class=\"ds-cifra\"><b>4</b>confirmadas</span><span class=\"ds-tag-curso\">En curso</span></a></li></ul>",
+      "css": ".ds-lista { list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid var(--o369-border, #dce1e8); border-radius: 8px; overflow: hidden; font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; } .ds-lista li + li .ds-fila { border-top: 1px solid var(--o369-border-soft, #e9ecf1); } .ds-fila { display: flex; align-items: center; gap: 16px; padding: 14px 24px; color: inherit; text-decoration: none; transition: background-color 150ms ease-out; } .ds-fila:hover { background: var(--o369-surface-alt, #f7f8fa); } .ds-fila:focus-visible { outline: 2px solid var(--o369-primary, #1f4e8c); outline-offset: -2px; } .ds-texto { flex: 1; display: flex; flex-direction: column; gap: 2px; } .ds-texto strong { font-weight: 600; color: var(--o369-ink, #0f1f33); } .ds-texto small { font-size: 13px; color: var(--o369-text-muted, #556073); } .ds-cifra { text-align: right; font-size: 13px; color: var(--o369-text-muted, #556073); font-variant-numeric: tabular-nums; } .ds-cifra b { display: block; font-size: 18px; font-weight: 650; color: var(--o369-ink, #0f1f33); } .ds-tag-ok, .ds-tag-curso { padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; } .ds-tag-ok { background: #e3f1ea; color: #1b6b48; } .ds-tag-curso { background: #f8efdc; color: #8a5a0b; }"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "card",
+      "description": "Contorno de 1px y esquinas de 6px; el foco pasa el contorno al azul institucional.",
+      "html": "<label class=\"ds-campo\"><span>Correo</span><input type=\"email\" placeholder=\"nombre@colegio.edu.pe\"></label>",
+      "css": ".ds-campo { display: flex; flex-direction: column; gap: 6px; font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 13px; color: var(--o369-text-muted, #556073); } .ds-campo input { height: 48px; padding: 0 14px; border: 1px solid #8e98a8; border-radius: 6px; font: inherit; font-size: 15px; color: var(--o369-text, #172133); caret-color: var(--o369-primary, #1f4e8c); transition: border-color 150ms ease-out; } .ds-campo input:hover { border-color: var(--o369-text, #172133); } .ds-campo input:focus { outline: none; border: 2px solid var(--o369-primary, #1f4e8c); padding: 0 13px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "El acta oficial",
+    "overview": "La web es el lugar donde una ficha en papel se vuelve un resultado firme. Todo el sistema está pensado para que lo confirmado se lea como oficial y lo pendiente se vea pendiente, sin adornos que distraigan a un equipo que trabaja contra el reloj el día del concurso, en laptop o de pie con el celular.\n\nLa identidad sale de un solo objeto que todos conocen: la burbuja de la hoja de respuestas. Tres burbujas son la marca, cinco burbujas A-E son el selector de la clave, y una burbuja vacía, media o llena dice el estado de cada bloque y cada ficha. Lo demás es una herramienta de trabajo sobria: un riel de tinta azul pizarra, un fondo gris frío, superficies blancas con borde fino y un único azul institucional para actuar.\n\nLa densidad es de oficina: filas tipo acta dentro de una sola superficie, tablas con cifras tabulares y encabezados de página que dicen dónde estás y qué hacer. Nada de rejillas de tarjetas iguales ni de cifras de vitrina.",
+    "keyCharacteristics": [
+      "Riel lateral de tinta con navegación agrupada en Trabajo y Administración.",
+      "Sede activa siempre visible en la barra superior: una sede a la vez.",
+      "Burbuja de hoja de respuestas como marca, selector y estado.",
+      "Filas tipo acta y tablas en una sola superficie con borde, sin sombras.",
+      "Public Sans en toda la interfaz, cifras tabulares en puntajes y conteos."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "El azul institucional es el único color para actuar. Los estados no se usan como decoración: verde, ámbar y rojo aparecen solo junto a lo que describen.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Anchor Rule",
+        "body": "La tinta marca lo que es firme u orienta: el riel, la marca, el puntaje y la respuesta marcada. No se usa como fondo de contenido corriente.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Toda cifra que se compara (puntajes, conteos, puestos, fechas en tablas) usa cifras tabulares.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Tracking Rule",
+        "body": "El cuerpo y las etiquetas van sin espaciado extra entre letras; solo el título lleva -0,015em.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat At Rest Rule",
+        "body": "Las superficies quietas no tienen sombra. Si algo necesita destacarse, cambia su borde o su tono.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar la burbuja vacía, media o llena para todo estado de avance, con su texto al lado.",
+      "Do mostrar la sede activa en la barra superior de toda pantalla interna.",
+      "Do abrir cada pantalla con título, una línea de contexto y la acción principal a la derecha.",
+      "Do poner las listas en filas tipo acta dentro de una sola superficie con borde.",
+      "Do usar cifras tabulares en puntajes, conteos y puestos.",
+      "Do mantener las transiciones en 150ms, solo para estados (hover, foco, selección), y anularlas con prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't usar emojis en ningún texto de la interfaz, tampoco en mensajes de confirmación o error.",
+      "Don't usar íconos decorativos: cada ícono acompaña una acción, un estado o la navegación.",
+      "Don't armar pantallas con rejillas de tarjetas iguales ni con cifras grandes de vitrina.",
+      "Don't agregar sombras a superficies quietas ni colores fuera de la paleta.",
+      "Don't mezclar en una misma vista datos de dos sedes."
+    ]
+  }
+}
