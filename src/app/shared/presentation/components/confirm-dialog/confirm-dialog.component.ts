@@ -21,7 +21,7 @@ export interface ConfirmDialogData {
       <button mat-button (click)="dialogRef.close(false)">
         {{ data.cancelLabel ?? 'Cancelar' }}
       </button>
-      <button mat-flat-button [color]="data.danger ? 'warn' : 'primary'" (click)="dialogRef.close(true)">
+      <button mat-flat-button [class.o369-peligro]="data.danger" (click)="dialogRef.close(true)">
         {{ data.confirmLabel ?? 'Confirmar' }}
       </button>
     </mat-dialog-actions>

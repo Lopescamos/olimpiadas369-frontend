@@ -5,65 +5,80 @@
     (closedStart)="opened.set(false)"
     class="side"
   >
-    <div class="brand">
-      <div class="brand-mark">O369</div>
-      <div class="brand-name">Olimpiadas 369</div>
+    <div class="riel">
+      <div class="brand">
+        <app-marca />
+      </div>
+
+      <nav class="nav" aria-label="Navegación principal" (click)="alNavegar()">
+        <span class="grupo">Trabajo</span>
+        <a routerLink="/app/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <mat-icon>home</mat-icon><span>Inicio</span>
+        </a>
+        <a routerLink="/app/sedes" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <mat-icon>location_on</mat-icon><span>Sedes</span>
+        </a>
+        <a routerLink="/app/bloques" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <mat-icon>view_agenda</mat-icon><span>Bloques</span>
+        </a>
+        <a routerLink="/app/claves" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <mat-icon>fact_check</mat-icon><span>Claves de respuestas</span>
+        </a>
+        <a routerLink="/app/exportacion" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <mat-icon>table_view</mat-icon><span>Exportación</span>
+        </a>
+        @if (sesion.esAdmin()) {
+          <span class="grupo">Administración</span>
+          <a routerLink="/app/usuarios" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <mat-icon>group</mat-icon><span>Usuarios</span>
+          </a>
+          <a routerLink="/app/observacion" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <mat-icon>visibility</mat-icon><span>Otras sedes</span>
+          </a>
+          <a routerLink="/app/auditoria" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <mat-icon>history</mat-icon><span>Auditoría</span>
+          </a>
+        }
+      </nav>
     </div>
-    <mat-nav-list (click)="alNavegar()">
-      <a mat-list-item routerLink="/app/dashboard" routerLinkActive="active">
-        <mat-icon matListItemIcon>home</mat-icon>
-        <span matListItemTitle>Inicio</span>
-      </a>
-      <a mat-list-item routerLink="/app/sedes" routerLinkActive="active">
-        <mat-icon matListItemIcon>location_on</mat-icon>
-        <span matListItemTitle>Sedes</span>
-      </a>
-      <a mat-list-item routerLink="/app/bloques" routerLinkActive="active">
-        <mat-icon matListItemIcon>view_module</mat-icon>
-        <span matListItemTitle>Bloques</span>
-      </a>
-      <a mat-list-item routerLink="/app/claves" routerLinkActive="active">
-        <mat-icon matListItemIcon>key</mat-icon>
-        <span matListItemTitle>Claves de respuestas</span>
-      </a>
-      <a mat-list-item routerLink="/app/exportacion" routerLinkActive="active">
-        <mat-icon matListItemIcon>file_download</mat-icon>
-        <span matListItemTitle>Exportación</span>
-      </a>
-      @if (sesion.esAdmin()) {
-        <a mat-list-item routerLink="/app/usuarios" routerLinkActive="active">
-          <mat-icon matListItemIcon>group</mat-icon>
-          <span matListItemTitle>Usuarios</span>
-        </a>
-        <a mat-list-item routerLink="/app/observacion" routerLinkActive="active">
-          <mat-icon matListItemIcon>visibility</mat-icon>
-          <span matListItemTitle>Otras sedes</span>
-        </a>
-        <a mat-list-item routerLink="/app/auditoria" routerLinkActive="active">
-          <mat-icon matListItemIcon>history</mat-icon>
-          <span matListItemTitle>Auditoría</span>
-        </a>
-      }
-    </mat-nav-list>
   </mat-sidenav>
 
-  <mat-sidenav-content>
-    <mat-toolbar class="topbar">
-      <button mat-icon-button aria-label="Mostrar u ocultar el menú" (click)="toggle()">
+  <mat-sidenav-content class="principal">
+    <header class="topbar">
+      <button mat-icon-button class="toggle" aria-label="Mostrar u ocultar el menú" (click)="toggle()">
         <mat-icon>menu</mat-icon>
       </button>
+      @if (esCelular()) {
+        <app-marca class="marca-movil" [conNombre]="false" />
+      }
+      @if (sedes.activa(); as sede) {
+        <a class="sede" routerLink="/app/sedes" [attr.aria-label]="'Sede activa: ' + sede.nombre + '. Cambiar de sede'">
+          <mat-icon aria-hidden="true">location_on</mat-icon>
+          <span class="sede-nombre">{{ sede.nombre }}</span>
+        </a>
+      } @else {
+        <a class="sede sin-sede" routerLink="/app/sedes">
+          <mat-icon aria-hidden="true">location_on</mat-icon>
+          <span class="sede-nombre">Elegir una sede</span>
+        </a>
+      }
       <span class="spacer"></span>
-      <button mat-button [matMenuTriggerFor]="userMenu">
-        <mat-icon>account_circle</mat-icon>
+      <button mat-button class="usuario" [matMenuTriggerFor]="userMenu" aria-label="Menú de la cuenta">
+        <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
         <span class="user-name">{{ sesion.nombreVisible() }}</span>
+        <mat-icon class="caret" iconPositionEnd>expand_more</mat-icon>
       </button>
-      <mat-menu #userMenu="matMenu">
+      <mat-menu #userMenu="matMenu" xPosition="before">
+        <div class="menu-cabecera" (click)="$event.stopPropagation()">
+          <strong>{{ sesion.nombreVisible() }}</strong>
+          <span>{{ sesion.esAdmin() ? 'Administrador' : 'Tutor' }}</span>
+        </div>
         <button mat-menu-item (click)="logout()">
           <mat-icon>logout</mat-icon>
           <span>Cerrar sesión</span>
         </button>
       </mat-menu>
-    </mat-toolbar>
+    </header>
     <main class="content">
       <router-outlet />
     </main>
