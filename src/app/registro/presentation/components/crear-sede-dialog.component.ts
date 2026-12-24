@@ -13,15 +13,15 @@ import { MatInputModule } from '@angular/material/input';
     <h2 mat-dialog-title>Nueva sede</h2>
     <mat-dialog-content>
       <form [formGroup]="form" class="o369-stack o369-dialog-form">
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Nombre de la sede</mat-label>
           <input matInput formControlName="nombre" maxlength="120" />
         </mat-form-field>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Fecha del evento</mat-label>
           <input matInput type="date" formControlName="fechaEvento" />
         </mat-form-field>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Dirección (opcional)</mat-label>
           <input matInput formControlName="direccion" maxlength="255" />
         </mat-form-field>

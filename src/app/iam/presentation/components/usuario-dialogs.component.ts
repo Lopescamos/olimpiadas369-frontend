@@ -26,11 +26,11 @@ const IMPORTS = [
     <h2 mat-dialog-title>Editar usuario</h2>
     <mat-dialog-content>
       <form [formGroup]="form" class="o369-stack o369-dialog-form">
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Nombre completo</mat-label>
           <input matInput formControlName="nombreCompleto" />
         </mat-form-field>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Rol</mat-label>
           <mat-select formControlName="rol">
             @for (rol of roles; track rol) {
@@ -67,7 +67,7 @@ export class EditarUsuarioDialogComponent {
     <h2 mat-dialog-title>Asignar sede</h2>
     <mat-dialog-content>
       <p>{{ usuario.nombreCompleto }}</p>
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
         <mat-label>Sede</mat-label>
         <mat-select [formControl]="sedeId">
           @for (sede of sedes.sedes(); track sede.id) {

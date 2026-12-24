@@ -18,7 +18,7 @@ export type ExamenForm = FormGroup<{
   imports: [ReactiveFormsModule, MatFormFieldModule, MatSelectModule],
   template: `
     <ng-container [formGroup]="form()">
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Curso</mat-label>
         <mat-select formControlName="curso">
           @for (c of cursos; track c) {
@@ -26,7 +26,7 @@ export type ExamenForm = FormGroup<{
           }
         </mat-select>
       </mat-form-field>
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Nivel</mat-label>
         <mat-select formControlName="nivel" (selectionChange)="form().controls.grado.reset()">
           @for (n of niveles(); track n) {
@@ -34,7 +34,7 @@ export type ExamenForm = FormGroup<{
           }
         </mat-select>
       </mat-form-field>
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Grado</mat-label>
         <mat-select formControlName="grado">
           @for (g of GRADOS_POR_NIVEL[form().controls.nivel.value]; track g) {

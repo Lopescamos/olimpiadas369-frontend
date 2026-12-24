@@ -32,11 +32,13 @@ const sinResponder = (): (Opcion | null)[] => Array(TOTAL_PREGUNTAS).fill(null);
   ],
   template: `
     <div class="o369-page o369-stack">
-      <div>
-        <h1 class="o369-title">Claves de respuestas</h1>
-        <p class="o369-subtitle">Una clave vale para un curso y grado en todas las sedes. Inicial no lleva clave.</p>
-      </div>
-      <form class="o369-card o369-row" [formGroup]="examen" (ngSubmit)="buscar()">
+      <header class="o369-encabezado">
+        <div>
+          <h1 class="o369-title">Claves de respuestas</h1>
+          <p class="o369-subtitle">Una clave vale para un curso y grado en todas las sedes. Inicial no lleva clave.</p>
+        </div>
+      </header>
+      <form class="o369-card o369-filtros" [formGroup]="examen" (ngSubmit)="buscar()">
         <app-examen-fields [form]="examen" [niveles]="niveles" />
         <button mat-flat-button type="submit" [disabled]="examen.invalid">Buscar clave</button>
       </form>
@@ -44,24 +46,31 @@ const sinResponder = (): (Opcion | null)[] => Array(TOTAL_PREGUNTAS).fill(null);
         <mat-progress-bar mode="indeterminate" />
       }
       @if (store.error(); as error) {
-        <p class="o369-error">{{ error }}</p>
+        <p class="o369-error" role="alert">{{ error }}</p>
       }
       @if (store.resultado(); as r) {
-        <section class="o369-card o369-stack">
-          <div>
-            <h2 class="o369-title">{{ etiqueta(r.examen) }}</h2>
-            <p class="o369-subtitle">
-              @if (r.clave; as clave) {
-                Versión {{ clave.version }}. Usa el menú de cada pregunta para corregirla o dar el punto a todos.
-              } @else {
-                Todavía no tiene clave. Marca las {{ total }} respuestas correctas.
-              }
-            </p>
+        <section class="o369-card hoja-card">
+          <div class="hoja-cabecera">
+            <div>
+              <h2 class="o369-seccion sin-margen">{{ etiqueta(r.examen) }}</h2>
+              <p class="o369-subtitle">
+                @if (r.clave) {
+                  Usa el menú de cada pregunta para corregir la opción o dar el punto a todos.
+                } @else {
+                  Todavía no tiene clave. Marca las {{ total }} respuestas correctas.
+                }
+              </p>
+            </div>
+            @if (r.clave; as clave) {
+              <span class="o369-tag ok">Versión {{ clave.version }}</span>
+            } @else {
+              <span class="o369-tag aviso o369-num">{{ marcadas() }} de {{ total }}</span>
+            }
           </div>
           <div class="preguntas">
             @for (respuesta of r.clave?.respuestas ?? nuevas(); track $index) {
-              <div class="pregunta">
-                <span class="o369-muted numero">{{ $index + 1 }}</span>
+              <div class="pregunta" [class.invalidada]="invalidadas().has($index + 1)">
+                <span class="numero o369-num">{{ $index + 1 }}</span>
                 <app-opciones-pregunta
                   [numero]="$index + 1"
                   [valor]="respuesta"
@@ -93,8 +102,8 @@ const sinResponder = (): (Opcion | null)[] => Array(TOTAL_PREGUNTAS).fill(null);
             }
           </div>
           @if (!r.clave) {
-            <div class="o369-row">
-              <span class="o369-muted">{{ marcadas() }} de {{ total }} marcadas</span>
+            <div class="hoja-pie">
+              <span class="o369-muted o369-num">{{ marcadas() }} de {{ total }} marcadas</span>
               <span class="o369-spacer"></span>
               <button mat-flat-button [disabled]="marcadas() < total || store.guardando()" (click)="crear()">
                 Crear clave
@@ -103,18 +112,25 @@ const sinResponder = (): (Opcion | null)[] => Array(TOTAL_PREGUNTAS).fill(null);
           }
         </section>
         @if (r.correcciones.length > 0) {
-          <section class="o369-card">
-            <h2 class="o369-title">Correcciones</h2>
-            <ul class="historial">
+          <section class="o369-stack correcciones">
+            <h2 class="o369-seccion">Correcciones aplicadas</h2>
+            <ul class="o369-lista">
               @for (c of r.correcciones; track c.id) {
-                <li>
-                  <strong>Pregunta {{ c.numeroPregunta }}</strong>:
-                  @if (c.tipo === Tipo.ErrorRegistro) {
-                    cambió de {{ c.opcionAnterior }} a {{ c.opcionNueva }}.
-                  } @else {
-                    mal planteada, +1 punto a todos.
-                  }
-                  <span class="o369-muted">Fichas que cambiaron: {{ c.fichasRecalculadas }}. {{ c.motivo }}</span>
+                <li class="o369-fila">
+                  <span class="o369-fila-texto">
+                    <span class="o369-fila-titulo">
+                      Pregunta {{ c.numeroPregunta }}:
+                      @if (c.tipo === Tipo.ErrorRegistro) {
+                        cambió de {{ c.opcionAnterior }} a {{ c.opcionNueva }}
+                      } @else {
+                        mal planteada, +1 punto a todos
+                      }
+                    </span>
+                    @if (c.motivo) {
+                      <span class="o369-fila-detalle">{{ c.motivo }}</span>
+                    }
+                  </span>
+                  <span class="o369-fila-cifra"><strong>{{ c.fichasRecalculadas }}</strong>fichas cambiaron</span>
                 </li>
               }
             </ul>
@@ -124,10 +140,28 @@ const sinResponder = (): (Opcion | null)[] => Array(TOTAL_PREGUNTAS).fill(null);
     </div>
   `,
   styles: `
-    .preguntas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 8px 24px; }
-    .pregunta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .numero { width: 24px; text-align: right; font-weight: 600; }
-    .historial { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+    .hoja-card { padding: 0; }
+    .hoja-cabecera { display: flex; align-items: flex-start; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--o369-border); }
+    .hoja-cabecera > div { flex: 1; min-width: 0; }
+    .sin-margen { margin: 0; }
+    /* Hoja de respuestas: 1-10 en la primera columna, 11-20 en la segunda. */
+    .preguntas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(10, auto); grid-auto-flow: column; column-gap: 0; padding: 8px 0; }
+    .pregunta { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 24px; }
+    .pregunta:nth-child(n + 11) { border-left: 1px solid var(--o369-border-soft); }
+    .pregunta:nth-child(even) { background: #fafbfc; }
+    .pregunta.invalidada .numero { color: var(--o369-warning); }
+    .numero { width: 24px; text-align: right; font-weight: 650; font-size: 14px; color: var(--o369-ink); }
+    .pregunta button[mat-icon-button] { margin-left: auto; color: var(--o369-text-muted); }
+    .hoja-pie { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-top: 1px solid var(--o369-border); background: var(--o369-surface-alt); border-radius: 0 0 var(--o369-radius) var(--o369-radius); }
+    .correcciones { gap: 12px; }
+    @media (max-width: 900px) {
+      .preguntas { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; }
+      .pregunta:nth-child(n + 11) { border-left: 0; }
+    }
+    @media (max-width: 600px) {
+      .hoja-cabecera, .hoja-pie { padding: 16px; }
+      .pregunta { padding: 4px 12px; gap: 8px; }
+    }
   `,
 })
 export class ClaveRespuestasViewComponent {

@@ -34,43 +34,54 @@ import {
   ],
   template: `
     <div class="o369-page o369-stack">
-      <div class="o369-row">
-        <h1 class="o369-title">Usuarios</h1>
-        <span class="o369-spacer"></span>
-        <a mat-flat-button routerLink="/app/usuarios/invitar">
-          <mat-icon>person_add</mat-icon>
-          Invitar usuario
-        </a>
-      </div>
+      <header class="o369-encabezado">
+        <div>
+          <h1 class="o369-title">Usuarios</h1>
+          <p class="o369-subtitle">Tutores y administradores, activos o desactivados. Busca por nombre para reactivar a quien ya colaboró.</p>
+        </div>
+        <div class="o369-acciones">
+          <a mat-flat-button routerLink="/app/usuarios/invitar">
+            <mat-icon>person_add</mat-icon>
+            Invitar usuario
+          </a>
+        </div>
+      </header>
 
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Buscar por nombre</mat-label>
-        <input matInput [value]="store.busqueda()" (input)="store.busqueda.set($any($event.target).value)" />
-        <mat-icon matSuffix>search</mat-icon>
-      </mat-form-field>
+      <div class="o369-card o369-tabla">
+        <div class="buscador">
+          <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+            <mat-icon matPrefix>search</mat-icon>
+            <mat-label>Buscar por nombre</mat-label>
+            <input matInput [value]="store.busqueda()" (input)="store.busqueda.set($any($event.target).value)" />
+          </mat-form-field>
+        </div>
 
-      @if (store.cargando()) {
-        <mat-progress-bar mode="indeterminate" />
-      }
+        @if (store.cargando()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
 
-      @if (store.error(); as error) {
-        <app-empty-state icon="cloud_off" title="No se pudo cargar" [message]="error">
-          <button mat-button (click)="store.cargar()">Reintentar</button>
-        </app-empty-state>
-      } @else if (store.filtrados().length > 0) {
-        <div class="o369-card o369-tabla">
+        @if (store.error(); as error) {
+          <div class="interior">
+            <app-empty-state icon="cloud_off" title="No se pudo cargar" [message]="error">
+              <button mat-stroked-button (click)="store.cargar()">Reintentar</button>
+            </app-empty-state>
+          </div>
+        } @else if (store.filtrados().length > 0) {
           <table mat-table [dataSource]="store.filtrados()" class="full-width">
             <ng-container matColumnDef="nombre">
               <th mat-header-cell *matHeaderCellDef>Nombre</th>
-              <td mat-cell *matCellDef="let u">{{ u.nombreCompleto }}</td>
+              <td mat-cell *matCellDef="let u">
+                <span class="nombre">{{ u.nombreCompleto }}</span>
+                <span class="o369-solo-movil detalle">{{ rol(u) }}</span>
+              </td>
             </ng-container>
             <ng-container matColumnDef="correo">
-              <th mat-header-cell *matHeaderCellDef>Correo</th>
-              <td mat-cell *matCellDef="let u">{{ u.correo }}</td>
+              <th mat-header-cell *matHeaderCellDef class="o369-solo-ancho">Correo</th>
+              <td mat-cell *matCellDef="let u" class="o369-solo-ancho o369-muted">{{ u.correo }}</td>
             </ng-container>
             <ng-container matColumnDef="rol">
-              <th mat-header-cell *matHeaderCellDef>Rol</th>
-              <td mat-cell *matCellDef="let u">{{ rol(u) }}</td>
+              <th mat-header-cell *matHeaderCellDef class="o369-solo-ancho">Rol</th>
+              <td mat-cell *matCellDef="let u" class="o369-solo-ancho">{{ rol(u) }}</td>
             </ng-container>
             <ng-container matColumnDef="estado">
               <th mat-header-cell *matHeaderCellDef>Estado</th>
@@ -81,8 +92,8 @@ import {
               </td>
             </ng-container>
             <ng-container matColumnDef="acciones">
-              <th mat-header-cell *matHeaderCellDef></th>
-              <td mat-cell *matCellDef="let u">
+              <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Acciones</span></th>
+              <td mat-cell *matCellDef="let u" class="acciones">
                 <button
                   mat-icon-button
                   [matMenuTriggerFor]="menu"
@@ -102,17 +113,34 @@ import {
               </td>
             </ng-container>
             <tr mat-header-row *matHeaderRowDef="columns"></tr>
-            <tr mat-row *matRowDef="let row; columns: columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns" [class.inactivo]="!row.estaActivo"></tr>
           </table>
-        </div>
-      } @else if (!store.cargando()) {
-        <app-empty-state
-          icon="group"
-          title="Sin resultados"
-          message="Ningún usuario coincide con la búsqueda."
-        />
-      }
+        } @else if (!store.cargando()) {
+          <div class="interior">
+            <app-empty-state
+              icon="person_search"
+              title="Sin resultados"
+              message="Ningún usuario coincide con la búsqueda."
+            />
+          </div>
+        }
+      </div>
     </div>
+  `,
+  styles: `
+    .buscador { padding: 16px 16px 12px; border-bottom: 1px solid var(--o369-border-soft); }
+    .buscador mat-icon[matPrefix] { margin: 0 4px 0 12px; color: var(--o369-text-muted); }
+    .interior { padding: 16px; }
+    .interior app-empty-state ::ng-deep .empty { border: 0; }
+    .nombre { font-weight: 500; color: var(--o369-ink); }
+    .inactivo .nombre { color: var(--o369-text-muted); }
+    .detalle { font-size: 13px; color: var(--o369-text-muted); margin-top: 2px; }
+    @media (max-width: 600px) {
+      .buscador { padding: 12px; }
+      td.mat-mdc-cell { padding-top: 10px; padding-bottom: 10px; }
+    }
+    .acciones { text-align: right; width: 1%; }
+    .acciones button { color: var(--o369-text-muted); }
   `,
 })
 export class UsuariosListViewComponent {

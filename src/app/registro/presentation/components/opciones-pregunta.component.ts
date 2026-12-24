@@ -1,7 +1,7 @@
 import { Component, input, model } from '@angular/core';
 import { Opcion, OPCIONES } from '../../domain/model/opcion.enum';
 
-/** Las cinco opciones A-E de una pregunta, como grupo de una sola elección. */
+/** Las cinco opciones A-E de una pregunta, como burbujas de la hoja de respuestas. */
 @Component({
   selector: 'app-opciones-pregunta',
   template: `
@@ -22,9 +22,22 @@ import { Opcion, OPCIONES } from '../../domain/model/opcion.enum';
   `,
   styles: `
     .opciones { display: flex; gap: 6px; }
-    button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--o369-border); background: var(--o369-surface); color: var(--o369-text); font: inherit; font-weight: 500; cursor: pointer; }
-    button:disabled { cursor: default; color: var(--o369-text-muted); }
-    button.elegida { background: var(--o369-primary); border-color: var(--o369-primary); color: #fff; }
+    button {
+      display: inline-grid; place-items: center;
+      width: 34px; height: 34px; padding: 0;
+      border-radius: 50%; border: 1.5px solid #b4bdca; box-sizing: border-box;
+      background: var(--o369-surface); color: #4c5667;
+      font: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+    }
+    button:hover:enabled { border-color: var(--o369-primary); color: var(--o369-primary); background: var(--o369-primary-soft); }
+    button:disabled { cursor: default; border-color: #d3d9e1; color: #8e98a8; }
+    button.elegida, button.elegida:hover:enabled { background: var(--o369-ink); border-color: var(--o369-ink); color: #ffffff; }
+    button.elegida:disabled { background: var(--o369-ink); border-color: var(--o369-ink); color: #ffffff; }
+    @media (pointer: coarse) {
+      button { width: 40px; height: 40px; }
+    }
   `,
 })
 export class OpcionesPreguntaComponent {
