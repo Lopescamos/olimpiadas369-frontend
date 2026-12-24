@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,36 +17,41 @@ import { SedesStore } from '../../../../registro/application/sedes.store';
   selector: 'app-invitar-usuario-view',
   imports: [
     ReactiveFormsModule,
-    MatCardModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
   ],
   template: `
     <div class="o369-page o369-stack">
-      <h1 class="o369-title">Invitar usuario</h1>
-      <p class="o369-subtitle">
-        El sistema genera la contraseña y la envía al correo indicado.
-      </p>
-      <mat-card>
-        <form [formGroup]="form" (ngSubmit)="submit()" class="o369-stack" style="padding:16px">
-          <mat-form-field appearance="outline">
+      <header class="o369-encabezado">
+        <div>
+          <button mat-button type="button" class="volver" (click)="volver()">
+            <mat-icon>arrow_back</mat-icon> Usuarios
+          </button>
+          <h1 class="o369-title">Invitar usuario</h1>
+          <p class="o369-subtitle">El sistema genera la contraseña y la envía al correo indicado.</p>
+        </div>
+      </header>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="o369-card formulario">
+        <div class="campos">
+          <mat-form-field appearance="outline" class="ancho-completo" subscriptSizing="dynamic">
             <mat-label>Nombre completo</mat-label>
-            <input matInput formControlName="nombreCompleto" />
+            <input matInput formControlName="nombreCompleto" autocomplete="name" />
           </mat-form-field>
-          <mat-form-field appearance="outline">
+          <mat-form-field appearance="outline" class="ancho-completo" subscriptSizing="dynamic">
             <mat-label>Correo</mat-label>
-            <input matInput type="email" formControlName="correo" />
+            <input matInput type="email" formControlName="correo" autocomplete="email" />
           </mat-form-field>
-          <mat-form-field appearance="outline">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Rol</mat-label>
             <mat-select formControlName="rol">
               <mat-option [value]="Rol.Tutor">Tutor</mat-option>
               <mat-option [value]="Rol.Admin">Administrador</mat-option>
             </mat-select>
           </mat-form-field>
-          <mat-form-field appearance="outline">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Sede (opcional)</mat-label>
             <mat-select formControlName="sedeId">
               <mat-option [value]="null">Sin sede</mat-option>
@@ -55,16 +60,26 @@ import { SedesStore } from '../../../../registro/application/sedes.store';
               }
             </mat-select>
           </mat-form-field>
-          <div class="o369-row">
-            <button mat-button type="button" (click)="volver()">Cancelar</button>
-            <span style="flex:1"></span>
-            <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || usuarios.guardando()">
-              Enviar invitación
-            </button>
-          </div>
-        </form>
-      </mat-card>
+        </div>
+        <div class="pie">
+          <button mat-button type="button" (click)="volver()">Cancelar</button>
+          <button mat-flat-button type="submit" [disabled]="form.invalid || usuarios.guardando()">
+            <mat-icon>send</mat-icon> Enviar invitación
+          </button>
+        </div>
+      </form>
     </div>
+  `,
+  styles: `
+    .volver { margin: 0 0 8px -12px; color: var(--o369-text-muted); }
+    .formulario { max-width: 720px; padding: 0; }
+    .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 24px; }
+    .ancho-completo { grid-column: 1 / -1; }
+    .pie { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--o369-border); background: var(--o369-surface-alt); border-radius: 0 0 var(--o369-radius) var(--o369-radius); }
+    @media (max-width: 600px) {
+      .campos { grid-template-columns: 1fr; padding: 16px; }
+      .pie { padding: 12px 16px; }
+    }
   `,
 })
 export class InvitarUsuarioViewComponent {

@@ -38,7 +38,7 @@ export interface CorregirPreguntaData {
           La pregunta estaba mal planteada. Se suma 1 punto a las fichas ya confirmadas, en todas las sedes, sin cambiar la clave. No se puede deshacer.
         </p>
       }
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Motivo (opcional)</mat-label>
         <input matInput [value]="motivo()" (input)="motivo.set($any($event.target).value)" />
       </mat-form-field>

@@ -26,7 +26,7 @@ import { ExamenFieldsComponent } from './examen-fields.component';
     <mat-dialog-content>
       <div class="o369-stack o369-dialog-form">
         <app-examen-fields [form]="examen" />
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Tutor asignado (opcional)</mat-label>
           <mat-select [formControl]="tutorAsignadoId">
             <mat-option [value]="null">Sin asignar</mat-option>

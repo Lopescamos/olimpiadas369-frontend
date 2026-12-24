@@ -4,18 +4,19 @@ import { RouterLink } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import { ConfirmDialogComponent } from '../../../../shared/presentation/components/confirm-dialog/confirm-dialog.component';
 import { BloquesStore } from '../../../application/bloques.store';
 import { RevisionStore } from '../../../application/revision.store';
-import { ESTADO_REGISTRO_LABEL } from '../../../domain/model/estado-registro.enum';
+import { ESTADO_REGISTRO_LABEL, EstadoRegistro } from '../../../domain/model/estado-registro.enum';
 import { etiquetaExamen } from '../../../domain/model/examen';
 import { Registro } from '../../../domain/model/registro.entity';
 
 @Component({
   selector: 'app-revision-registro-view',
-  imports: [PercentPipe, RouterLink, MatButtonModule, MatProgressBarModule, MatTableModule],
+  imports: [PercentPipe, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule],
   templateUrl: './revision-registro-view.component.html',
   styleUrl: './revision-registro-view.component.css',
 })
@@ -26,6 +27,8 @@ export class RevisionRegistroViewComponent {
   private readonly dialog = inject(MatDialog);
   readonly subidaDeFotos = environment.subidaDeFotos;
   readonly ESTADO = ESTADO_REGISTRO_LABEL;
+  /** Para pintar la burbuja de "en curso". */
+  readonly EN_REVISION = EstadoRegistro.EnRevision;
   readonly columnas = ['alumno', 'colegio', 'puntaje', 'ver'];
   readonly fotoCargada = signal<string | null>(null);
   /** URL que el navegador no pudo mostrar. */

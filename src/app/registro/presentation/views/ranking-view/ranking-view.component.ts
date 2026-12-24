@@ -22,67 +22,83 @@ import { etiquetaExamen } from '../../../domain/model/examen';
   ],
   template: `
     <div class="o369-page o369-stack">
-      <div class="o369-row">
+      <header class="o369-encabezado">
         <div>
           <h1 class="o369-title">Ranking</h1>
           @if (bloque(); as b) {
             <p class="o369-subtitle">{{ etiqueta(b) }}</p>
           }
         </div>
-        <span class="o369-spacer"></span>
         @if (bloque(); as b) {
-          <app-completar-bloque-button [bloque]="b" />
-          @if (store.ranking().length > 0) {
-            <button mat-button [disabled]="exportacion.exportando()" (click)="exportacion.exportarBloque(b)">
-              <mat-icon>file_download</mat-icon> Exportar a Excel
-            </button>
-          }
+          <div class="o369-acciones">
+            <app-completar-bloque-button [bloque]="b" />
+            @if (store.ranking().length > 0) {
+              <button mat-stroked-button [disabled]="exportacion.exportando()" (click)="exportacion.exportarBloque(b)">
+                <mat-icon>table_view</mat-icon> Exportar a Excel
+              </button>
+            }
+          </div>
         }
-      </div>
+      </header>
       @if (store.cargando()) {
         <mat-progress-bar mode="indeterminate" />
       }
       @if (store.error(); as error) {
         <app-empty-state icon="cloud_off" title="No se pudo cargar" [message]="error">
-          <button mat-button (click)="store.cargar(bloqueId())">Reintentar</button>
+          <button mat-stroked-button (click)="store.cargar(bloqueId())">Reintentar</button>
         </app-empty-state>
       } @else if (store.ranking().length > 0) {
-        <p class="o369-subtitle">
-          @if (bloque()?.completado === false) {
-            Provisional: el bloque no está completado.
-          }
-          Los empates comparten puesto; todavía no se desempata por hora de finalización.
+        <p class="o369-nota" [class.aviso]="bloque()?.completado === false">
+          <mat-icon aria-hidden="true">{{ bloque()?.completado === false ? 'schedule' : 'info' }}</mat-icon>
+          <span>
+            @if (bloque()?.completado === false) {
+              <strong>Provisional:</strong> el bloque no está completado.
+            }
+            Los empates comparten puesto; todavía no se desempata por hora de finalización.
+          </span>
         </p>
         <div class="o369-card o369-tabla">
           <table mat-table [dataSource]="store.ranking()" class="full-width">
             <ng-container matColumnDef="puesto">
-              <th mat-header-cell *matHeaderCellDef>Puesto</th>
-              <td mat-cell *matCellDef="let p">{{ p.puesto }}</td>
+              <th mat-header-cell *matHeaderCellDef class="col-puesto">Puesto</th>
+              <td mat-cell *matCellDef="let p" class="col-puesto">
+                <span class="puesto" [class.podio]="p.puesto <= 3">{{ p.puesto }}</span>
+              </td>
             </ng-container>
             <ng-container matColumnDef="alumno">
               <th mat-header-cell *matHeaderCellDef>Alumno</th>
-              <td mat-cell *matCellDef="let p">{{ p.registro.alumno ?? 'Sin nombre' }}</td>
+              <td mat-cell *matCellDef="let p" class="alumno">{{ p.registro.alumno ?? 'Sin nombre' }}</td>
             </ng-container>
             <ng-container matColumnDef="colegio">
               <th mat-header-cell *matHeaderCellDef class="o369-solo-ancho">Colegio</th>
-              <td mat-cell *matCellDef="let p" class="o369-solo-ancho">{{ p.registro.colegio ?? '—' }}</td>
+              <td mat-cell *matCellDef="let p" class="o369-solo-ancho o369-muted">{{ p.registro.colegio ?? '—' }}</td>
             </ng-container>
             <ng-container matColumnDef="correctas">
-              <th mat-header-cell *matHeaderCellDef>Correctas</th>
-              <td mat-cell *matCellDef="let p">{{ p.registro.correctas }}</td>
+              <th mat-header-cell *matHeaderCellDef class="num o369-solo-ancho">Correctas</th>
+              <td mat-cell *matCellDef="let p" class="num o369-solo-ancho">{{ p.registro.correctas }}</td>
             </ng-container>
             <ng-container matColumnDef="puntaje">
-              <th mat-header-cell *matHeaderCellDef>Puntaje</th>
-              <td mat-cell *matCellDef="let p"><strong>{{ p.registro.puntaje }}</strong></td>
+              <th mat-header-cell *matHeaderCellDef class="num">Puntaje</th>
+              <td mat-cell *matCellDef="let p" class="num puntaje">{{ p.registro.puntaje }}</td>
             </ng-container>
             <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-            <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+            <tr mat-row *matRowDef="let fila; columns: columnas" [class.fila-podio]="fila.puesto <= 3"></tr>
           </table>
         </div>
       } @else if (!store.cargando()) {
         <app-empty-state icon="leaderboard" title="Aún no hay ranking" message="Aparecerá cuando haya fichas confirmadas." />
       }
     </div>
+  `,
+  styles: `
+    .col-puesto { width: 72px; }
+    .puesto { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #c3cad5; box-sizing: border-box; font-size: 13px; font-weight: 650; color: var(--o369-text-muted); }
+    .puesto.podio { background: var(--o369-ink); border-color: var(--o369-ink); color: #ffffff; }
+    .alumno { font-weight: 500; color: var(--o369-ink); }
+    .num { text-align: right; }
+    .puntaje { font-size: 16px; font-weight: 700; color: var(--o369-ink); }
+    .fila-podio { background: #f8fafd; }
+    @media (max-width: 600px) { .col-puesto { width: 48px; } }
   `,
 })
 export class RankingViewComponent {
