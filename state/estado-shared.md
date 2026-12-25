@@ -25,10 +25,12 @@ activa y el menú principal.
 - El interceptor borraba todo `localStorage` y mostraba un aviso que se duplicaba con el de la vista.
 - La fuente de íconos cargada no era la que usaba Material: los íconos salían como texto.
 - El menú tapaba el contenido en celular.
+- `ngx-translate` estaba configurado pero ninguna vista lo usaba: se quitó el 2026-12-25 junto con su
+  archivo de textos. Si algún día la web necesita otro idioma, habrá que volver a agregarlo.
 
 ## Pendientes propios
 
-- [ ] La web tiene `ngx-translate` configurado, pero los textos siguen escritos en las vistas.
+Ninguno.
 
 ## Depende del backend
 
