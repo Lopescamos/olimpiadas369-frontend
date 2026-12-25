@@ -19,8 +19,12 @@ La dirección del backend está en `src/environments/environment.ts`. El puerto 
 |---|---|
 | `npm start` | Levanta la web en desarrollo |
 | `npm run build` | Compila para producción |
-| `npm test` | Comprueba las capas y corre los tests |
+| `npm test` | Comprueba las capas y los íconos, y corre los tests |
 | `npm run capas` | Solo comprueba las capas |
+| `npm run iconos` | Vuelve a bajar la fuente de íconos con la lista de `scripts/iconos.mjs` |
+
+La fuente de íconos solo trae los que usa la web. Para usar uno nuevo, agrégalo a `ICONOS` en
+`scripts/iconos.mjs` y corre `npm run iconos`; si lo olvidas, `npm test` lo avisa.
 
 ## Arquitectura
 

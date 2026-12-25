@@ -16,6 +16,33 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Íconos: Material Symbols con solo los íconos que usa la web (6 kB en vez de 325 kB).
+   La lista vive en scripts/iconos.mjs; `npm test` avisa si se usa uno que no está.
+   La ruta es relativa para que la compilación le ponga huella al nombre y se pueda cachear. */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('./fonts/material-symbols-outlined.woff2') format('woff2');
+}
+/* Clase que <mat-icon> usa por defecto. */
+.material-icons {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
 :root {
   /* Tinta: riel lateral y textos fuertes. */
   --o369-ink: #0f1f33;
@@ -164,7 +191,6 @@ a.o369-fila:focus-visible, button.o369-fila:focus-visible { outline-offset: -2px
 .mat-mdc-select-panel { box-shadow: var(--o369-shadow-pop) !important; }
 .mat-mdc-dialog-surface { box-shadow: 0 24px 48px rgba(15, 31, 51, 0.18), 0 4px 12px rgba(15, 31, 51, 0.08) !important; }
 .mat-mdc-icon-button .mat-icon, .mat-mdc-button .mat-icon { font-size: 20px; width: 20px; height: 20px; }
-.material-symbols-outlined { font-variation-settings: 'wght' 400, 'opsz' 24; }
 
 .mat-mdc-unelevated-button.o369-peligro { --mat-button-filled-container-color: var(--o369-danger); --mat-button-filled-label-text-color: #ffffff; }
 .mat-mdc-dialog-content { max-width: 52ch; }

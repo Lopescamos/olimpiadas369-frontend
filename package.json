@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "capas": "node scripts/verificar-capas.mjs",
-    "test": "npm run capas && ng test"
+    "iconos": "node scripts/iconos.mjs --descargar",
+    "test": "npm run capas && node scripts/iconos.mjs && ng test"
   },
   "private": true,
   "packageManager": "npm@11.6.2",
