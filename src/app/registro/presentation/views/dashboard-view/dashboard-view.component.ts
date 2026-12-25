@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,6 +15,7 @@ import { etiquetaGrado } from '../../../domain/model/examen';
 /** Trabajo propio. El avance de los demás bloques de la sede solo lo ve un administrador. */
 @Component({
   selector: 'app-dashboard-view',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, EmptyStateComponent],
   providers: [AvanceStore],
   template: `

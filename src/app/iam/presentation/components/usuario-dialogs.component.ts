@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
@@ -21,6 +21,7 @@ const IMPORTS = [
 /** Cierra con `{ nombreCompleto, rol }`, o sin valor si se cancela. */
 @Component({
   selector: 'app-editar-usuario-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: IMPORTS,
   template: `
     <h2 mat-dialog-title>Editar usuario</h2>
@@ -62,6 +63,7 @@ export class EditarUsuarioDialogComponent {
 /** Cierra con el id de la sede, o sin valor si se cancela. */
 @Component({
   selector: 'app-asignar-sede-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: IMPORTS,
   template: `
     <h2 mat-dialog-title>Asignar sede</h2>

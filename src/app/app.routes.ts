@@ -3,6 +3,9 @@ import { environment } from '../environments/environment';
 import { authGuard, invitadoGuard } from './iam/presentation/guards/auth.guard';
 import { adminGuard } from './iam/presentation/guards/admin.guard';
 
+/** Pantallas que se bajan en segundo plano (ver PrecargaDePantallas). Las de administrador, no. */
+const precargar = { precargar: true };
+
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   {
@@ -16,6 +19,7 @@ export const routes: Routes = [
   {
     path: 'app',
     canActivate: [authGuard],
+    data: precargar,
     loadComponent: () =>
       import('./shared/presentation/layouts/app-shell-layout/app-shell-layout.component').then(
         (m) => m.AppShellLayoutComponent,
@@ -24,6 +28,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
+        data: precargar,
         loadComponent: () =>
           import('./registro/presentation/views/dashboard-view/dashboard-view.component').then(
             (m) => m.DashboardViewComponent,
@@ -31,6 +36,7 @@ export const routes: Routes = [
       },
       {
         path: 'sedes',
+        data: precargar,
         loadComponent: () =>
           import('./registro/presentation/views/sedes-view/sedes-view.component').then(
             (m) => m.SedesViewComponent,
@@ -38,6 +44,7 @@ export const routes: Routes = [
       },
       {
         path: 'bloques',
+        data: precargar,
         loadComponent: () =>
           import('./registro/presentation/views/bloques-view/bloques-view.component').then(
             (m) => m.BloquesViewComponent,
@@ -45,6 +52,7 @@ export const routes: Routes = [
       },
       {
         path: 'bloques/:bloqueId/revision',
+        data: precargar,
         loadComponent: () =>
           import(
             './registro/presentation/views/revision-registro-view/revision-registro-view.component'
@@ -52,6 +60,7 @@ export const routes: Routes = [
       },
       {
         path: 'bloques/:bloqueId/ranking',
+        data: precargar,
         loadComponent: () =>
           import('./registro/presentation/views/ranking-view/ranking-view.component').then(
             (m) => m.RankingViewComponent,
@@ -59,6 +68,7 @@ export const routes: Routes = [
       },
       {
         path: 'claves',
+        data: precargar,
         loadComponent: () =>
           import(
             './registro/presentation/views/clave-respuestas-view/clave-respuestas-view.component'
@@ -74,6 +84,7 @@ export const routes: Routes = [
       },
       {
         path: 'exportacion',
+        data: precargar,
         loadComponent: () =>
           import(
             './exportacion/presentation/views/exportacion-view/exportacion-view.component'

@@ -43,6 +43,14 @@
 | 15 | No hay `/auth/refresh` ni `/auth/me` | La sesión dura 60 minutos, y el nombre se pide aparte a `/usuarios/{id}` |
 | 16 | La URL firmada de las fotos no vence | No guardarla ni compartirla |
 
+## Rendimiento
+
+| # | Comportamiento del backend | Consecuencia en la web |
+|---|---|---|
+| 25 | No hay un conteo de fichas confirmadas por bloque | Inicio y Otras sedes descargan la lista completa de cada bloque solo para contarla: una petición por bloque |
+| 26 | La URL firmada entrega la foto en su tamaño original (varios MB desde un celular) | Cada ficha tarda en mostrarse en la revisión. Convendría firmar una versión reducida de Cloudinary, por ejemplo `f_auto,q_auto,w_1600` |
+| 27 | Render gratuito se duerme tras 15 minutos sin uso y tarda hasta un minuto en despertar | La web lo despierta al abrirse con una petición a `/actuator/health`, pero la primera espera del día sigue existiendo |
+
 ## Cuidado
 
 Las zonas censuradas (DNI y celular) no están calibradas con la ficha real. **No subir fichas reales**

@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "capas": "node scripts/verificar-capas.mjs",
-    "test": "npm run capas && ng test"
+    "iconos": "node scripts/iconos.mjs --descargar",
+    "test": "npm run capas && node scripts/iconos.mjs && ng test"
   },
   "private": true,
   "packageManager": "npm@11.6.2",
@@ -20,8 +21,6 @@
     "@angular/material": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
-    "@ngx-translate/core": "^17.0.0",
-    "@ngx-translate/http-loader": "^17.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

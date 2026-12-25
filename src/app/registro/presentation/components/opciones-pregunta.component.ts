@@ -1,9 +1,10 @@
-import { Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { Opcion, OPCIONES } from '../../domain/model/opcion.enum';
 
 /** Las cinco opciones A-E de una pregunta, como burbujas de la hoja de respuestas. */
 @Component({
   selector: 'app-opciones-pregunta',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="opciones" role="radiogroup" [attr.aria-label]="'Pregunta ' + numero()">
       @for (opcion of opciones; track opcion) {

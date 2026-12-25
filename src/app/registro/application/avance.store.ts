@@ -26,15 +26,17 @@ export class AvanceStore {
   readonly cargando = this.cargandoSignal.asReadonly();
   readonly error = this.errorSignal.asReadonly();
 
+  /** Otras sedes: siempre datos frescos, porque los cambia gente de esa sede. */
   cargarSede(sedeId: number): void {
-    this.cargar(this.bloquesApi.listBySede(sedeId));
+    this.cargar(this.bloquesApi.listBySede(sedeId), false);
   }
 
+  /** Bloques propios: reutiliza conteos recientes, porque solo los cambia quien los trabaja. */
   cargarBloques(bloques: Bloque[]): void {
-    this.cargar(of(bloques));
+    this.cargar(of(bloques), true);
   }
 
-  private cargar(origen: Observable<Bloque[]>): void {
+  private cargar(origen: Observable<Bloque[]>, reutilizar: boolean): void {
     this.carga?.unsubscribe();
     this.avanceSignal.set(null);
     this.errorSignal.set(null);
@@ -43,7 +45,7 @@ export class AvanceStore {
       .pipe(
         switchMap((bloques) =>
           this.contar
-            .execute(bloques.map((b) => b.id))
+            .execute(bloques.map((b) => b.id), { reutilizar })
             .pipe(map((total) => bloques.map((bloque) => ({ bloque, confirmadas: total[bloque.id] })))),
         ),
         finalize(() => this.cargandoSignal.set(false)),

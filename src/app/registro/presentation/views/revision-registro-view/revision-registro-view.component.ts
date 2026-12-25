@@ -1,5 +1,5 @@
 import { PercentPipe } from '@angular/common';
-import { Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../../../environments/environment';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,6 +16,7 @@ import { Registro } from '../../../domain/model/registro.entity';
 
 @Component({
   selector: 'app-revision-registro-view',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PercentPipe, RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, MatTableModule],
   templateUrl: './revision-registro-view.component.html',
   styleUrl: './revision-registro-view.component.css',
