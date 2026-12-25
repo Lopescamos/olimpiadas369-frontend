@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../shared/presentation/components/confirm-dialog/confirm-dialog.component';
@@ -9,6 +9,7 @@ import { etiquetaExamen } from '../../domain/model/examen';
 /** El backend no comprueba si faltan fichas por confirmar: se advierte antes. */
 @Component({
   selector: 'app-completar-bloque-button',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButtonModule],
   template: `
     @if (!bloque().completado) {

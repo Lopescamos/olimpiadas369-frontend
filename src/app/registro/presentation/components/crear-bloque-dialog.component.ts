@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
@@ -13,6 +13,7 @@ import { ExamenFieldsComponent } from './examen-fields.component';
 /** Cierra con un `NuevoBloque`, o sin valor si se cancela. Solo lo abre un administrador. */
 @Component({
   selector: 'app-crear-bloque-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatDialogModule,

@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -15,6 +15,7 @@ export type ExamenForm = FormGroup<{
 /** Selectores de curso, nivel y grado. Al cambiar el nivel se vacía el grado. */
 @Component({
   selector: 'app-examen-fields',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, MatFormFieldModule, MatSelectModule],
   template: `
     <ng-container [formGroup]="form()">
