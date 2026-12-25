@@ -9,6 +9,7 @@ import { Registro } from '../domain/model/registro.entity';
 import { RegistrosApi } from '../infrastructure/registros-api/registros-api';
 import { FichasPorRevisarStore } from './fichas-por-revisar.store';
 import { AbrirFichaUseCase, FichaAbierta } from './services/abrir-ficha.use-case';
+import { ContarConfirmadasUseCase } from './services/contar-confirmadas.use-case';
 
 /** Revisión de las fichas de un bloque. */
 @Injectable({ providedIn: 'root' })
@@ -18,6 +19,7 @@ export class RevisionStore {
   private readonly reemplazarFotoUseCase = inject(ReemplazarFotoUseCase);
   private readonly fichas = inject(FichasPorRevisarStore);
   private readonly notifier = inject(NotificationService);
+  private readonly contar = inject(ContarConfirmadasUseCase);
 
   private readonly bloqueSignal = signal<number | null>(null);
   private readonly confirmadasSignal = signal<Registro[]>([]);
@@ -80,6 +82,7 @@ export class RevisionStore {
         next: () => {
           this.notifier.success('Ficha confirmada');
           this.fichas.quitar(registro.bloqueId, registro.id);
+          this.contar.olvidar(registro.bloqueId);
           if (registro.bloqueId !== this.bloqueSignal()) return;
           this.cargarConfirmadas();
           this.actualSignal.set(null);
@@ -127,7 +130,11 @@ export class RevisionStore {
     if (bloqueId === null) return;
     this.cargaConfirmadas?.unsubscribe();
     this.cargaConfirmadas = this.api.confirmadosDelBloque(bloqueId).subscribe({
-      next: (registros) => this.confirmadasSignal.set(registros),
+      next: (registros) => {
+        this.confirmadasSignal.set(registros);
+        // Inicio reutiliza este conteo en vez de volver a pedir la lista.
+        this.contar.anotar(bloqueId, registros.length);
+      },
       error: (e) =>
         this.errorSignal.set(mensajeDeError(e, 'No se pudo cargar las fichas confirmadas.')),
     });

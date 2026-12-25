@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
+import type { Bloque } from '../domain/model/bloque.entity';
 import { AvanceStore } from './avance.store';
 
 const API = `${environment.apiBaseUrl}/api/v1`;
@@ -50,6 +51,15 @@ describe('AvanceStore', () => {
     confirmadas(1).flush([]);
     for (const id of [5, 2, 3, 4]) confirmadas(id).flush([]);
     expect(store.avance()).toHaveLength(5);
+  });
+
+  it('en los bloques propios reutiliza un conteo reciente en vez de volver a pedirlo', () => {
+    const propios = [bloque(1)] as unknown as Bloque[];
+    store.cargarBloques(propios);
+    confirmadas(1).flush([{ id: 1 }]);
+    store.cargarBloques(propios);
+    backend.expectNone(`${API}/registros/confirmados?bloqueId=1`);
+    expect(store.avance()?.map((a) => a.confirmadas)).toEqual([1]);
   });
 
   it('una sede sin bloques muestra un avance vacío', () => {
