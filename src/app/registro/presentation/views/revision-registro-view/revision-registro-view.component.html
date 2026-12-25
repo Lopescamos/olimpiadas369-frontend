@@ -53,7 +53,7 @@
     <div class="split">
       <section class="foto" aria-label="Foto de la ficha">
         @if (ficha.fotoUrl && ficha.fotoUrl !== fotoFallida()) {
-          <img [src]="ficha.fotoUrl" [alt]="'Foto de la ficha ' + r.id" (load)="fotoCargada.set(ficha.fotoUrl)" (error)="fotoFallida.set(ficha.fotoUrl)" />
+          <img [src]="ficha.fotoUrl" [alt]="'Foto de la ficha ' + r.id" fetchpriority="high" decoding="async" (load)="fotoCargada.set(ficha.fotoUrl)" (error)="fotoFallida.set(ficha.fotoUrl)" />
           @if (ficha.fotoUrl !== fotoCargada()) {
             <div class="foto-estado o369-muted">Cargando foto…</div>
           }
